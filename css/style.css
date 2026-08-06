@@ -1,0 +1,1033 @@
+/* III Inventory - Mobile-First Luxury Retail & Inventory Suite CSS */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap');
+
+:root {
+  /* ========================================================================= */
+  /* DARK THEME PALETTE (Comfortable Luxury Slate Navy - NOT Too Pitch Black)  */
+  /* ========================================================================= */
+  --bg-primary: #0f172a;       /* Slate 900 base */
+  --bg-secondary: #1e293b;     /* Slate 800 elevated */
+  --bg-card: rgba(30, 41, 59, 0.90); /* Slate 800 glass panel */
+  --bg-card-hover: rgba(51, 65, 85, 0.95); /* Slate 700 */
+  --bg-elevated: #24314c;      /* Sub-card background */
+  --bg-input: #172033;         /* Input surface */
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-card: #334155;      /* Slate 700 crisp card borders */
+  --border-input: #3b4d6b;     /* Slate 600 input border */
+  
+  --cobalt-primary: #3b82f6;
+  --cobalt-glow: rgba(59, 130, 246, 0.4);
+  --cobalt-light: #93c5fd;
+
+  --gold-primary: #f59e0b;
+  --gold-light: #fde68a;
+  --gold-dark: #b45309;
+  --gold-gradient: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  --gold-gradient-glow: linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(217, 119, 6, 0.08) 100%);
+
+  --purple-primary: #a855f7;
+  --purple-light: #d8b4fe;
+  --purple-glow: rgba(168, 85, 247, 0.35);
+
+  --text-primary: #f8fafc;     /* Crisp white text */
+  --text-secondary: #cbd5e1;   /* Slate 300 readable text */
+  --text-muted: #94a3b8;       /* Slate 400 */
+  --text-gold: #fbbf24;
+
+  --accent-emerald: #10b981;
+  --accent-rose: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-indigo: #6366f1;
+
+  --shadow-luxury: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px -5px rgba(59, 130, 246, 0.2);
+  --shadow-cobalt: 0 0 25px -5px rgba(59, 130, 246, 0.4);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Syne', sans-serif;
+  --font-serif: 'Cinzel', serif;
+}
+
+/* ========================================================================= */
+/* LIGHT THEME PALETTE (High-Contrast, Crisp, Highly Readable Haute Off-White)*/
+/* ========================================================================= */
+html[data-theme="light"],
+html.light,
+body.light {
+  --bg-primary: #f8fafc;       /* Slate 50 clean base */
+  --bg-secondary: #ffffff;     /* Pure white */
+  --bg-card: #ffffff;          /* Pure white card */
+  --bg-card-hover: #f1f5f9;    /* Slate 100 */
+  --bg-elevated: #f8fafc;      /* Slate 50 sub-surfaces */
+  --bg-input: #ffffff;         /* Pure white inputs */
+  --border-subtle: #cbd5e1;    /* Slate 300 */
+  --border-card: #cbd5e1;      /* Slate 300 distinct card outline */
+  --border-input: #94a3b8;     /* Slate 400 input border */
+  
+  --cobalt-primary: #1d4ed8;   /* Deep bold cobalt blue */
+  --cobalt-glow: rgba(29, 78, 216, 0.25);
+  --cobalt-light: #1e40af;
+
+  --gold-primary: #b45309;     /* Deep readable luxury amber */
+  --gold-light: #78350f;
+  --gold-dark: #92400e;
+  --gold-gradient: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  --gold-gradient-glow: linear-gradient(135deg, rgba(217, 119, 6, 0.15) 0%, rgba(180, 83, 9, 0.05) 100%);
+
+  --purple-primary: #6d28d9;   /* Deep readable purple */
+  --purple-light: #5b21b6;
+  --purple-glow: rgba(109, 40, 217, 0.2);
+
+  --text-primary: #0f172a;     /* Deep slate 900 for ultra-crisp readability */
+  --text-secondary: #334155;   /* Slate 700 for subtitles */
+  --text-muted: #475569;       /* Slate 600 for clear metadata (NO low-contrast gray) */
+  --text-gold: #b45309;        /* High-contrast amber */
+
+  --accent-emerald: #047857;   /* Deep rich emerald 700 for profit visibility */
+  --accent-rose: #be123c;      /* Deep bold rose 700 for expenses / debt */
+  --accent-amber: #b45309;     /* Deep amber */
+  --accent-indigo: #4338ca;
+
+  --shadow-luxury: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+  --shadow-cobalt: 0 0 20px -5px rgba(29, 78, 216, 0.2);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Global Reset & Typography */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Ambient Background Aura */
+.luxury-bg-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  background: 
+    radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.15) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);
+}
+
+html[data-theme="light"] .luxury-bg-aura,
+html.light .luxury-bg-aura {
+  background: 
+    radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card);
+  transition: all 0.25s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.glass-card-gold {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  box-shadow: var(--shadow-luxury);
+}
+
+/* Gold Gradient Typography & Buttons */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  color: #0b0f19;
+  font-weight: 700;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(217, 119, 6, 0.35);
+}
+
+.btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.45);
+  filter: brightness(1.08);
+}
+
+.btn-gold:active {
+  transform: translateY(1px);
+}
+
+.btn-ghost-gold {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: var(--text-gold);
+  transition: all 0.2s ease;
+}
+
+.btn-ghost-gold:hover {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: rgba(245, 158, 11, 0.7);
+}
+
+/* Cobalt Active Button & Badges */
+.btn-cobalt {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+  transition: all 0.2s ease;
+}
+
+.btn-cobalt:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+}
+
+/* Functional Highlight Pills (Amber & Purple) */
+.pill-amber {
+  background: rgba(245, 158, 11, 0.18);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.pill-purple {
+  background: rgba(168, 85, 247, 0.18);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.pill-cobalt {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+/* Privacy Blur Effect */
+.privacy-blur-active .privacy-sensitive {
+  filter: blur(12px);
+  user-select: none;
+  cursor: pointer;
+  transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.privacy-blur-active .privacy-sensitive:hover {
+  filter: blur(9px);
+}
+
+.privacy-sensitive {
+  transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Tactile Numerical Keypad */
+.keypad-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  backdrop-filter: blur(8px);
+  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+.keypad-btn:active {
+  transform: scale(0.93);
+  background: rgba(59, 130, 246, 0.3);
+  border-color: var(--cobalt-primary);
+}
+
+/* PIN Indicator Dots */
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 158, 11, 0.5);
+  background: transparent;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pin-dot.filled {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  border-color: #f59e0b;
+  transform: scale(1.18);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+}
+
+.pin-dot.error {
+  border-color: #f43f5e;
+  background: #f43f5e;
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* Sliding Toggle Pill (Retail / Wholesale) */
+.toggle-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 9999px;
+  padding: 4px;
+  display: flex;
+  position: relative;
+}
+
+.toggle-pill-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 9999px;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+}
+
+.toggle-pill.wholesale-active .toggle-pill-slider {
+  transform: translateX(100%);
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: 0 2px 10px rgba(217, 119, 6, 0.4);
+}
+
+/* Modals & Bottom Sheets */
+.modal-overlay {
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.modal-content-sheet {
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.modal-overlay:not(.modal-hidden) .modal-content-sheet {
+  transform: translateY(0);
+}
+
+.modal-content-center {
+  transform: scale(0.92) translateY(10px);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay:not(.modal-hidden) .modal-content-center {
+  transform: scale(1) translateY(0);
+}
+
+/* Animated Checkmark for Sale Success */
+.checkmark-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 3;
+  stroke-miterlimit: 10;
+  stroke: #10b981;
+  fill: none;
+  animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+.checkmark-check {
+  transform-origin: 50% 50%;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  stroke: #10b981;
+  animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+}
+
+@keyframes stroke {
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Bottom Navigation Bar (Mobile / Tablet) */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-card);
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom, 8px);
+}
+
+.nav-item {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.nav-item.active {
+  color: var(--cobalt-primary) !important;
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cobalt-primary);
+  box-shadow: 0 0 8px var(--cobalt-primary);
+}
+
+/* Particles Canvas & Transition Elements */
+#particles-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.loading-progress-bar-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(51, 65, 85, 0.6);
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.loading-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #f59e0b 100%);
+  border-radius: 9999px;
+  transition: width 0.3s ease-out;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+}
+
+/* Pulse Glowing Emblem */
+.pulse-logo-emblem {
+  box-shadow: 0 0 35px -5px rgba(59, 130, 246, 0.4);
+  animation: logoPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.3);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 45px 5px rgba(59, 130, 246, 0.6), 0 0 30px rgba(245, 158, 11, 0.3);
+    transform: scale(1.03);
+  }
+}
+
+/* ========================================================================= */
+/* COMPREHENSIVE LIGHT MODE OVERRIDES (High-Contrast, Maximum Readability)   */
+/* ========================================================================= */
+
+html[data-theme="light"] body,
+html.light body,
+body.light {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Surfaces & Glass Panels */
+html[data-theme="light"] .glass-panel,
+html.light .glass-panel {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-theme="light"] .glass-card-gold,
+html.light .glass-card-gold {
+  background: #ffffff !important;
+  border-color: #d97706 !important;
+  box-shadow: 0 4px 20px -2px rgba(217, 119, 6, 0.15) !important;
+}
+
+/* Header & Nav */
+html[data-theme="light"] header.glass-panel,
+html.light header.glass-panel {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Sub-card backgrounds in Light Mode (e.g. Valuation cards, Tender breakdown, Stats) */
+html[data-theme="light"] .bg-slate-900,
+html.light .bg-slate-900,
+html[data-theme="light"] .bg-slate-900\/90,
+html.light .bg-slate-900\/90,
+html[data-theme="light"] .bg-slate-900\/80,
+html.light .bg-slate-900\/80,
+html[data-theme="light"] .bg-slate-900\/60,
+html.light .bg-slate-900\/60,
+html[data-theme="light"] .bg-slate-950,
+html.light .bg-slate-950,
+html[data-theme="light"] .bg-\[\#131826\],
+html.light .bg-\[\#131826\],
+html[data-theme="light"] .bg-\[\#0b0f19\],
+html.light .bg-\[\#0b0f19\],
+html[data-theme="light"] .bg-\[\#1a2236\],
+html.light .bg-\[\#1a2236\] {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* High-Contrast Typography in Light Mode */
+html[data-theme="light"] .text-slate-100,
+html.light .text-slate-100,
+html[data-theme="light"] .text-slate-200,
+html.light .text-slate-200 {
+  color: #0f172a !important; /* Bold, solid deep slate black */
+  font-weight: 700;
+}
+
+html[data-theme="light"] .text-slate-300,
+html.light .text-slate-300 {
+  color: #1e293b !important; /* Dark Slate 800 */
+  font-weight: 600;
+}
+
+html[data-theme="light"] .text-slate-400,
+html.light .text-slate-400,
+html[data-theme="light"] .text-slate-500,
+html.light .text-slate-500 {
+  color: #475569 !important; /* Medium-Dark Slate 600 (very legible) */
+}
+
+/* High-Visibility Numbers & Metrics in Light Mode */
+html[data-theme="light"] .text-amber-400,
+html.light .text-amber-400,
+html[data-theme="light"] .text-amber-300,
+html.light .text-amber-300 {
+  color: #b45309 !important; /* Deep bold amber 700 */
+  font-weight: 800;
+}
+
+html[data-theme="light"] .text-emerald-400,
+html.light .text-emerald-400,
+html[data-theme="light"] .text-emerald-300,
+html.light .text-emerald-300 {
+  color: #047857 !important; /* Deep rich emerald 700 */
+  font-weight: 800;
+}
+
+html[data-theme="light"] .text-rose-400,
+html.light .text-rose-400,
+html[data-theme="light"] .text-rose-300,
+html.light .text-rose-300 {
+  color: #be123c !important; /* Deep bold crimson rose 700 */
+  font-weight: 800;
+}
+
+html[data-theme="light"] .text-blue-400,
+html.light .text-blue-400,
+html[data-theme="light"] .text-blue-300,
+html.light .text-blue-300 {
+  color: #1d4ed8 !important; /* Deep cobalt blue 700 */
+  font-weight: 800;
+}
+
+html[data-theme="light"] .text-purple-400,
+html.light .text-purple-400,
+html[data-theme="light"] .text-purple-300,
+html.light .text-purple-300 {
+  color: #6d28d9 !important; /* Deep royal purple 700 */
+  font-weight: 800;
+}
+
+/* Border Overrides in Light Mode */
+html[data-theme="light"] .border-slate-800,
+html.light .border-slate-800,
+html[data-theme="light"] .border-slate-800\/80,
+html.light .border-slate-800\/80,
+html[data-theme="light"] .border-slate-700,
+html.light .border-slate-700,
+html[data-theme="light"] .border-\[\#1f293d\],
+html.light .border-\[\#1f293d\] {
+  border-color: #cbd5e1 !important; /* Slate 300 clear dividing line */
+}
+
+/* Form Inputs, Selects & Textareas in Light Mode */
+html[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]),
+html.light input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="light"] select,
+html.light select,
+html[data-theme="light"] textarea,
+html.light textarea {
+  background-color: #ffffff !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+  font-weight: 600;
+}
+
+html[data-theme="light"] input::placeholder,
+html.light input::placeholder {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] input:focus,
+html.light input:focus,
+html[data-theme="light"] select:focus,
+html.light select:focus {
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15) !important;
+}
+
+/* Keypad & Modals in Light Mode */
+html[data-theme="light"] .keypad-btn,
+html.light .keypad-btn {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .keypad-btn:hover,
+html.light .keypad-btn:hover {
+  background-color: #f1f5f9 !important;
+}
+
+html[data-theme="light"] .keypad-btn:active,
+html.light .keypad-btn:active {
+  background-color: #dbeafe !important;
+  border-color: #1d4ed8 !important;
+}
+
+/* Modals Overlay in Light Mode */
+html[data-theme="light"] .modal-overlay,
+html.light .modal-overlay {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+}
+
+/* Navigation Tabs in Light Mode */
+html[data-theme="light"] .bottom-nav,
+html.light .bottom-nav {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-top-color: #cbd5e1 !important;
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .desktop-nav-btn:not(.bg-blue-600),
+html.light .desktop-nav-btn:not(.bg-blue-600) {
+  color: #334155 !important;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .desktop-nav-btn:not(.bg-blue-600):hover,
+html.light .desktop-nav-btn:not(.bg-blue-600):hover {
+  color: #0f172a !important;
+  background-color: #f1f5f9 !important;
+}
+
+/* Filter Chips & Interactive Badges in Light Mode */
+html[data-theme="light"] .timeframe-btn:not(.bg-blue-600),
+html.light .timeframe-btn:not(.bg-blue-600),
+html[data-theme="light"] .pos-cat-chip:not(.bg-blue-600),
+html.light .pos-cat-chip:not(.bg-blue-600),
+html[data-theme="light"] .apparel-cat-btn:not(.border-blue-500),
+html.light .apparel-cat-btn:not(.border-blue-500),
+html[data-theme="light"] .size-letter-btn:not(.bg-blue-600),
+html.light .size-letter-btn:not(.bg-blue-600),
+html[data-theme="light"] .size-num-btn:not(.bg-blue-600),
+html.light .size-num-btn:not(.bg-blue-600),
+html[data-theme="light"] .expense-type-btn:not(.border-blue-500),
+html.light .expense-type-btn:not(.border-blue-500),
+html[data-theme="light"] .quick-expense-chip,
+html.light .quick-expense-chip,
+html[data-theme="light"] .debt-filter-btn:not(.bg-blue-600),
+html.light .debt-filter-btn:not(.bg-blue-600) {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .brand-chip,
+html.light .brand-chip {
+  background-color: #fef3c7 !important;
+  border-color: #fde68a !important;
+  color: #92400e !important;
+  font-weight: 800;
+}
+
+/* Sliding Mode Toggle in Light Mode */
+html[data-theme="light"] .toggle-pill,
+html.light .toggle-pill {
+  background-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Table in Light Mode */
+html[data-theme="light"] thead tr,
+html.light thead tr {
+  background-color: #f1f5f9 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+}
+
+html[data-theme="light"] th,
+html.light th {
+  color: #1e293b !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme="light"] tr:hover,
+html.light tr:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* Digital Receipt in Light Mode */
+html[data-theme="light"] #receipt-printable,
+html.light #receipt-printable {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Progress bar container in Light Mode */
+html[data-theme="light"] .loading-progress-bar-container,
+html.light .loading-progress-bar-container {
+  background-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Badges & Pills High Contrast in Light Mode */
+html[data-theme="light"] .pill-amber,
+html.light .pill-amber {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fde68a !important;
+  font-weight: 800;
+}
+
+html[data-theme="light"] .pill-purple,
+html.light .pill-purple {
+  background-color: #f5f3ff !important;
+  color: #5b21b6 !important;
+  border-color: #ddd6fe !important;
+  font-weight: 800;
+}
+
+html[data-theme="light"] .pill-cobalt,
+html.light .pill-cobalt {
+  background-color: #eff6ff !important;
+  color: #1e40af !important;
+  border-color: #bfdbfe !important;
+  font-weight: 800;
+}
+
+html[data-theme="light"] .user-role-badge,
+html.light .user-role-badge {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fde68a !important;
+  font-weight: 800;
+}
+
+/* Dynamic Status Badges in Light Mode */
+html[data-theme="light"] .bg-emerald-500\/20,
+html.light .bg-emerald-500\/20,
+html[data-theme="light"] .bg-emerald-950\/80,
+html.light .bg-emerald-950\/80 {
+  background-color: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #a7f3d0 !important;
+}
+
+html[data-theme="light"] .bg-amber-500\/20,
+html.light .bg-amber-500\/20,
+html[data-theme="light"] .bg-amber-950\/80,
+html.light .bg-amber-950\/80,
+html[data-theme="light"] .bg-amber-950\/90,
+html.light .bg-amber-950\/90 {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fde68a !important;
+}
+
+html[data-theme="light"] .bg-rose-500\/20,
+html.light .bg-rose-500\/20,
+html[data-theme="light"] .bg-rose-600\/20,
+html.light .bg-rose-600\/20,
+html[data-theme="light"] .bg-rose-950\/80,
+html.light .bg-rose-950\/80,
+html[data-theme="light"] .bg-rose-950\/90,
+html.light .bg-rose-950\/90 {
+  background-color: #ffe4e6 !important;
+  color: #9f1239 !important;
+  border-color: #fecdd3 !important;
+}
+
+html[data-theme="light"] .bg-blue-500\/20,
+html.light .bg-blue-500\/20,
+html[data-theme="light"] .bg-blue-600\/20,
+html.light .bg-blue-600\/20 {
+  background-color: #dbeafe !important;
+  color: #1e40af !important;
+  border-color: #bfdbfe !important;
+}
+
+html[data-theme="light"] .bg-purple-500\/20,
+html.light .bg-purple-500\/20 {
+  background-color: #ede9fe !important;
+  color: #5b21b6 !important;
+  border-color: #ddd6fe !important;
+}
+
+html[data-theme="light"] .bg-slate-800,
+html.light .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+/* Debt Banner in Light Mode */
+html[data-theme="light"] .bg-rose-950\/30,
+html.light .bg-rose-950\/30 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+}
+
+/* Default Dark Mode Loading Overlays */
+.auth-overlay-bg {
+  background-color: #0b0f19;
+  color: #f8fafc;
+}
+
+#auth-screen {
+  background-color: #0b0f19;
+}
+
+/* Light Mode Overrides for Startup & Transition Loading Overlays */
+html[data-theme="light"] .auth-overlay-bg,
+html.light .auth-overlay-bg,
+html[data-theme="light"] #auth-splash,
+html.light #auth-splash,
+html[data-theme="light"] #login-transition-overlay,
+html.light #login-transition-overlay {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #auth-screen,
+html.light #auth-screen {
+  background-color: #f8fafc !important;
+}
+
+html[data-theme="light"] .pulse-logo-emblem,
+html.light .pulse-logo-emblem {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] #auth-splash h1,
+html.light #auth-splash h1,
+html[data-theme="light"] #login-transition-overlay h2,
+html.light #login-transition-overlay h2,
+html[data-theme="light"] #auth-login h2,
+html.light #auth-login h2 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #auth-splash p,
+html.light #auth-splash p,
+html[data-theme="light"] #startup-loading-status,
+html.light #startup-loading-status,
+html[data-theme="light"] #transition-status-text,
+html.light #transition-status-text,
+html[data-theme="light"] #auth-login p,
+html.light #auth-login p {
+  color: #475569 !important;
+  font-weight: 600;
+}
+
+html[data-theme="light"] #startup-offline-badge,
+html.light #startup-offline-badge {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+html[data-theme="light"] .loading-progress-bar-container,
+html.light .loading-progress-bar-container {
+  background-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Utilities */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* POS High-Contrast Stock Badges (Highly visible in both Dark and Light modes) */
+.pos-stock-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+}
+
+.pos-stock-badge-normal {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f1f5f9;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.pos-stock-badge-low {
+  background: rgba(120, 53, 15, 0.95);
+  color: #fef08a;
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.pos-stock-badge-out {
+  background: rgba(136, 19, 55, 0.95);
+  color: #fecdd3;
+  border: 1px solid rgba(244, 63, 94, 0.7);
+  text-transform: uppercase;
+}
+
+html[data-theme="light"] .pos-stock-badge-normal,
+html.light .pos-stock-badge-normal {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #94a3b8 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15) !important;
+}
+
+html[data-theme="light"] .pos-stock-badge-low,
+html.light .pos-stock-badge-low {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  border: 1px solid #f59e0b !important;
+}
+
+html[data-theme="light"] .pos-stock-badge-out,
+html.light .pos-stock-badge-out {
+  background: #ffe4e6 !important;
+  color: #be123c !important;
+  border: 1px solid #f43f5e !important;
+}
+
+/* Small Screen (<=380px) Ultra-Responsive Ergonomics */
+@media (max-width: 380px) {
+  .glass-panel {
+    padding: 0.875rem !important;
+    border-radius: 1.25rem !important;
+  }
+
+  .keypad-btn {
+    height: 3.25rem !important;
+    font-size: 1.1rem !important;
+  }
+
+  .bottom-nav {
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+    padding-bottom: env(safe-area-inset-bottom, 6px);
+  }
+
+  .bottom-nav .nav-item span {
+    font-size: 9px !important;
+  }
+
+  #auth-login, #auth-setup {
+    padding: 1rem !important;
+  }
+
+  .timeframe-btn {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Printable Receipts & Executive Audit Statements Layout */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  
+  /* Printable Receipt */
+  #receipt-printable, #receipt-printable * {
+    visibility: visible;
+  }
+  #receipt-printable {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    margin: 0;
+    padding: 10px;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Printable Financial Audit Statement */
+  #printable-report-content, #printable-report-content * {
+    visibility: visible;
+  }
+  #printable-report-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .no-print, header, nav, .bottom-nav, #toast-container, .modal-overlay:not(#printable-report-modal):not(#receipt-modal) {
+    display: none !important;
+  }
+}
+
+
