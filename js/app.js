@@ -47,7 +47,12 @@ class IIIApp {
     if (progressBar) progressBar.style.width = '100%';
     if (loadingStatus) loadingStatus.textContent = 'Haute Satorial Suite Ready!';
 
-    // 5. Bind Navigation & Global UI Handlers
+    // 5. Apply Localization & Language Settings
+    if (window.III_I18n) {
+      window.III_I18n.applyTranslations();
+    }
+
+    // 6. Bind Navigation & Global UI Handlers
     this.bindNavigation();
     this.initHistoryRouting();
     this.registerPWA();
@@ -59,6 +64,10 @@ class IIIApp {
         splash.style.opacity = '0';
         splash.style.pointerEvents = 'none';
         setTimeout(() => splash.classList.add('hidden'), 400);
+      }
+      // Prompt initial language modal if first time opening app
+      if (window.III_I18n) {
+        window.III_I18n.promptLanguageSelection();
       }
     }, 250);
   }

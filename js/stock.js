@@ -28,6 +28,7 @@ class IIIStock {
     this.batchSelectedColorHex = '#0B0D12';
     this.batchUploadedImages = ['', '', ''];
     this.batchEditingId = null;
+    this.batchEditingItemIndex = null;
   }
 
   async init() {
@@ -148,9 +149,18 @@ class IIIStock {
       });
     });
 
-    // Unified Batch Letter Sizing
+    // Unified Batch Letter Sizing (Mutually Exclusive from Numeric Sizing)
+    const batchCustomNumInput = document.getElementById('batch-item-custom-size-num');
     document.querySelectorAll('.batch-size-letter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        // Clear numeric sizing
+        document.querySelectorAll('.batch-size-num-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
+        });
+        if (batchCustomNumInput) batchCustomNumInput.value = '';
+        this.batchSelectedNumericSize = '';
+
         document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
           b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
@@ -161,10 +171,16 @@ class IIIStock {
       });
     });
 
-    // Unified Batch Numeric Sizing
-    const batchCustomNumInput = document.getElementById('batch-item-custom-size-num');
+    // Unified Batch Numeric Sizing (Mutually Exclusive from Letter Sizing)
     document.querySelectorAll('.batch-size-num-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        // Clear letter sizing
+        document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
+        });
+        this.batchSelectedLetterSize = '';
+
         if (batchCustomNumInput) batchCustomNumInput.value = '';
         if (this.batchSelectedNumericSize === btn.dataset.size) {
           this.batchSelectedNumericSize = '';
@@ -186,6 +202,13 @@ class IIIStock {
       batchCustomNumInput.addEventListener('input', () => {
         const val = batchCustomNumInput.value.trim();
         if (val) {
+          // Clear letter sizing
+          document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
+            b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+            b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
+          });
+          this.batchSelectedLetterSize = '';
+
           document.querySelectorAll('.batch-size-num-btn').forEach(b => {
             b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
             b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
@@ -209,64 +232,65 @@ class IIIStock {
       });
     });
 
-    // Unified Batch Multi-Angle 3-Slot Photo Uploaders
+    // Unified Batch Multi-Angle 3-Slot Photo Uploaders (Gallery & Camera)
     [0, 1, 2].forEach(slotIdx => {
-      const input = document.getElementById(`batch-img-file-${slotIdx}`);
+      const fileInput = document.getElementById(`batch-img-file-${slotIdx}`);
+      const cameraInput = document.getElementById(`batch-camera-file-${slotIdx}`);
       const preview = document.getElementById(`batch-img-preview-${slotIdx}`);
       const placeholder = document.getElementById(`batch-img-placeholder-${slotIdx}`);
       const removeBtn = document.getElementById(`batch-img-remove-${slotIdx}`);
 
-      if (input) {
-        input.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
+      const handleBatchImage = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 800;
+            let width = img.width;
+            let height = img.height;
 
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              const maxDim = 800;
-              let width = img.width;
-              let height = img.height;
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
 
-              if (width > height && width > maxDim) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else if (height > maxDim) {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
 
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, width, height);
+            const compressedData = canvas.toDataURL('image/jpeg', 0.82);
+            this.batchUploadedImages[slotIdx] = compressedData;
 
-              const compressedData = canvas.toDataURL('image/jpeg', 0.82);
-              this.batchUploadedImages[slotIdx] = compressedData;
-
-              if (preview) {
-                preview.src = compressedData;
-                preview.classList.remove('hidden');
-              }
-              if (placeholder) placeholder.classList.add('hidden');
-              if (removeBtn) {
-                removeBtn.classList.remove('hidden');
-                removeBtn.classList.add('flex');
-              }
-            };
-            img.src = event.target.result;
+            if (preview) {
+              preview.src = compressedData;
+              preview.classList.remove('hidden');
+            }
+            if (placeholder) placeholder.classList.add('hidden');
+            if (removeBtn) {
+              removeBtn.classList.remove('hidden');
+              removeBtn.classList.add('flex');
+            }
           };
-          reader.readAsDataURL(file);
-        });
-      }
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      if (fileInput) fileInput.addEventListener('change', (e) => handleBatchImage(e.target.files && e.target.files[0]));
+      if (cameraInput) cameraInput.addEventListener('change', (e) => handleBatchImage(e.target.files && e.target.files[0]));
 
       if (removeBtn) {
         removeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           this.batchUploadedImages[slotIdx] = '';
-          if (input) input.value = '';
+          if (fileInput) fileInput.value = '';
+          if (cameraInput) cameraInput.value = '';
           if (preview) {
             preview.src = '';
             preview.classList.add('hidden');
@@ -277,6 +301,47 @@ class IIIStock {
         });
       }
     });
+
+    // 1-Click Apply AI Pricing Recommendations for Batch Staging
+    const btnBatchRecRetail = document.getElementById('btn-batch-apply-rec-retail');
+    if (btnBatchRecRetail) {
+      btnBatchRecRetail.addEventListener('click', () => {
+        const cost = parseFloat(document.getElementById('batch-item-cost')?.value) || 0;
+        const totalExp = this.batchStagedExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+        const totalStagedUnits = this.batchStagedItems.reduce((sum, i) => sum + Number(i.quantity || 0), 0);
+        const qty = parseInt(document.getElementById('batch-item-qty')?.value, 10) || 1;
+        const allUnits = Math.max(1, totalStagedUnits + (cost > 0 ? qty : 0));
+        const overheadPerUnit = totalExp > 0 ? Math.round(totalExp / allUnits) : 0;
+        const trueCost = cost + overheadPerUnit;
+        const recRetail = Math.round(trueCost * 1.5);
+        const retailInput = document.getElementById('batch-item-retail');
+        if (retailInput) {
+          retailInput.value = recRetail;
+          this.updateBatchItemCalculations();
+          window.III_State.showToast(`Applied optimal retail price: ${window.III_State.formatMoney(recRetail)}`, 'success', 2000);
+        }
+      });
+    }
+
+    const btnBatchRecWs = document.getElementById('btn-batch-apply-rec-ws');
+    if (btnBatchRecWs) {
+      btnBatchRecWs.addEventListener('click', () => {
+        const cost = parseFloat(document.getElementById('batch-item-cost')?.value) || 0;
+        const totalExp = this.batchStagedExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+        const totalStagedUnits = this.batchStagedItems.reduce((sum, i) => sum + Number(i.quantity || 0), 0);
+        const qty = parseInt(document.getElementById('batch-item-qty')?.value, 10) || 1;
+        const allUnits = Math.max(1, totalStagedUnits + (cost > 0 ? qty : 0));
+        const overheadPerUnit = totalExp > 0 ? Math.round(totalExp / allUnits) : 0;
+        const trueCost = cost + overheadPerUnit;
+        const recWs = Math.round(trueCost * 1.25);
+        const wsInput = document.getElementById('batch-item-wholesale');
+        if (wsInput) {
+          wsInput.value = recWs;
+          this.updateBatchItemCalculations();
+          window.III_State.showToast(`Applied optimal wholesale price: ${window.III_State.formatMoney(recWs)}`, 'success', 2000);
+        }
+      });
+    }
 
     // Real-Time Dynamic Pricing & Loss Prevention Listeners
     ['batch-item-cost', 'batch-item-wholesale', 'batch-item-retail', 'batch-item-qty'].forEach(id => {
@@ -332,9 +397,18 @@ class IIIStock {
       });
     });
 
-    // 6. Letter Sizing Chips (XS to 4XL & Free Size)
+    // 6. Letter Sizing Chips (XS to 4XL & Free Size - Mutually Exclusive from Numeric Sizing)
+    const customNumInput = document.getElementById('stock-custom-size-num');
     document.querySelectorAll('.size-letter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        // Clear numeric sizing
+        document.querySelectorAll('.size-num-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
+        });
+        if (customNumInput) customNumInput.value = '';
+        this.selectedNumericSize = '';
+
         document.querySelectorAll('.size-letter-btn').forEach(b => {
           b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
@@ -346,10 +420,16 @@ class IIIStock {
       });
     });
 
-    // 7. Numeric Sizing Chips (28 to 64 & Free Size)
-    const customNumInput = document.getElementById('stock-custom-size-num');
+    // 7. Numeric Sizing Chips (28 to 64 - Mutually Exclusive from Letter Sizing)
     document.querySelectorAll('.size-num-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        // Clear letter sizing
+        document.querySelectorAll('.size-letter-btn').forEach(b => {
+          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
+        });
+        this.selectedLetterSize = '';
+
         if (customNumInput) customNumInput.value = '';
         if (this.selectedNumericSize === btn.dataset.size) {
           this.selectedNumericSize = '';
@@ -371,6 +451,13 @@ class IIIStock {
       customNumInput.addEventListener('input', () => {
         const val = customNumInput.value.trim();
         if (val) {
+          // Clear letter sizing
+          document.querySelectorAll('.size-letter-btn').forEach(b => {
+            b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+            b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
+          });
+          this.selectedLetterSize = '';
+
           document.querySelectorAll('.size-num-btn').forEach(b => {
             b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
             b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
@@ -394,64 +481,65 @@ class IIIStock {
       });
     });
 
-    // 9. Multi-Angle 3-Slot Photo Uploaders with Compression
+    // 9. Multi-Angle 3-Slot Photo Uploaders (Gallery & Camera) with Compression
     [0, 1, 2].forEach(slotIdx => {
-      const input = document.getElementById(`stock-img-file-${slotIdx}`);
+      const fileInput = document.getElementById(`stock-img-file-${slotIdx}`);
+      const cameraInput = document.getElementById(`stock-camera-file-${slotIdx}`);
       const preview = document.getElementById(`stock-img-preview-${slotIdx}`);
       const placeholder = document.getElementById(`stock-img-placeholder-${slotIdx}`);
       const removeBtn = document.getElementById(`stock-img-remove-${slotIdx}`);
 
-      if (input) {
-        input.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
+      const handleStockImage = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 800;
+            let width = img.width;
+            let height = img.height;
 
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              const maxDim = 800;
-              let width = img.width;
-              let height = img.height;
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
 
-              if (width > height && width > maxDim) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else if (height > maxDim) {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
 
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, width, height);
+            const compressedData = canvas.toDataURL('image/jpeg', 0.82);
+            this.uploadedImages[slotIdx] = compressedData;
 
-              const compressedData = canvas.toDataURL('image/jpeg', 0.82);
-              this.uploadedImages[slotIdx] = compressedData;
-
-              if (preview) {
-                preview.src = compressedData;
-                preview.classList.remove('hidden');
-              }
-              if (placeholder) placeholder.classList.add('hidden');
-              if (removeBtn) {
-                removeBtn.classList.remove('hidden');
-                removeBtn.classList.add('flex');
-              }
-            };
-            img.src = event.target.result;
+            if (preview) {
+              preview.src = compressedData;
+              preview.classList.remove('hidden');
+            }
+            if (placeholder) placeholder.classList.add('hidden');
+            if (removeBtn) {
+              removeBtn.classList.remove('hidden');
+              removeBtn.classList.add('flex');
+            }
           };
-          reader.readAsDataURL(file);
-        });
-      }
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      if (fileInput) fileInput.addEventListener('change', (e) => handleStockImage(e.target.files && e.target.files[0]));
+      if (cameraInput) cameraInput.addEventListener('change', (e) => handleStockImage(e.target.files && e.target.files[0]));
 
       if (removeBtn) {
         removeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           this.uploadedImages[slotIdx] = '';
-          if (input) input.value = '';
+          if (fileInput) fileInput.value = '';
+          if (cameraInput) cameraInput.value = '';
           if (preview) {
             preview.src = '';
             preview.classList.add('hidden');
@@ -620,19 +708,23 @@ class IIIStock {
     const projectedRetailProfit = Math.max(0, estimatedRetailRealization - totalBatchInvestment);
     const projectedRetailMargin = estimatedRetailRealization > 0 ? ((projectedRetailProfit / estimatedRetailRealization) * 100) : 0;
     
+    const projectedWholesaleProfit = Math.max(0, estimatedWholesaleRealization - totalBatchInvestment);
+    const minGuaranteedProfit = projectedWholesaleProfit > 0 ? Math.min(projectedRetailProfit, projectedWholesaleProfit) : projectedRetailProfit;
+
     // Average retail unit price & breakeven calculation
     const avgRetailPrice = totalUnits > 0 ? (estimatedRetailRealization / totalUnits) : 0;
     const breakevenUnits = avgRetailPrice > 0 ? Math.ceil(totalBatchInvestment / avgRetailPrice) : 0;
     const percentSold = totalUnits > 0 ? Math.round((unitsSold / totalUnits) * 100) : 0;
 
-    let healthStatus = 'Capital at Risk';
-    let healthColor = 'text-rose-400 bg-rose-500/20 border-rose-500/30';
-    if (percentSold >= 100) {
-      healthStatus = 'Pure Profit Stage';
-      healthColor = 'text-emerald-400 bg-emerald-500/20 border-emerald-500/30';
-    } else if (percentSold >= 50) {
-      healthStatus = 'Recovery Zone';
-      healthColor = 'text-amber-400 bg-amber-500/20 border-amber-500/30';
+    const isRw = window.III_I18n?.currentLang === 'rw';
+    let healthStatus = isRw 
+      ? `Inyungu: Ntabwo iri munsi ya +${window.III_State?.formatMoney(minGuaranteedProfit)}`
+      : `Profit: Not less than +${window.III_State?.formatMoney(minGuaranteedProfit)}`;
+    let healthColor = 'text-emerald-400 bg-emerald-500/20 border-emerald-500/30';
+
+    if (percentSold >= 100 && totalUnits > 0) {
+      healthStatus = isRw ? 'Byarangiye (Sold Out)' : 'Sold Out';
+      healthColor = 'text-blue-400 bg-blue-500/20 border-blue-500/30';
     }
 
     return {
@@ -651,6 +743,8 @@ class IIIStock {
       estimatedRetailRealization,
       estimatedWholesaleRealization,
       projectedRetailProfit,
+      projectedWholesaleProfit,
+      minGuaranteedProfit,
       projectedRetailMargin: Math.round(projectedRetailMargin),
       breakevenUnits,
       percentSold,
@@ -878,6 +972,9 @@ class IIIStock {
     const overheadPerUnit = totalExp > 0 ? Math.round(totalExp / allUnits) : 0;
     const trueCost = cost + overheadPerUnit;
 
+    const recRetail = Math.round(trueCost * 1.5);
+    const recWs = Math.round(trueCost * 1.25);
+
     const wsProfit = wholesale > 0 ? Math.round(wholesale - trueCost) : 0;
     const wsMargin = wholesale > 0 ? Math.round(((wholesale - trueCost) / wholesale) * 100) : 0;
 
@@ -886,7 +983,11 @@ class IIIStock {
 
     const state = window.III_State;
     const overheadEl = document.getElementById('batch-calc-overhead-unit');
+    const buyingCostEl = document.getElementById('batch-calc-buying-cost');
+    const overheadShareEl = document.getElementById('batch-calc-overhead-share');
     const trueCostEl = document.getElementById('batch-calc-true-cost');
+    const recRetailEl = document.getElementById('batch-calc-rec-retail');
+    const recWsEl = document.getElementById('batch-calc-rec-ws');
     const wsProfitEl = document.getElementById('batch-calc-ws-profit');
     const rtProfitEl = document.getElementById('batch-calc-rt-profit');
     const wsMarginBadge = document.getElementById('batch-wholesale-margin-badge');
@@ -894,7 +995,12 @@ class IIIStock {
     const warningBox = document.getElementById('batch-loss-warning-box');
 
     if (overheadEl) overheadEl.textContent = `${state.formatMoney(overheadPerUnit)} / unit`;
+    if (buyingCostEl) buyingCostEl.textContent = state.formatMoney(cost);
+    if (overheadShareEl) overheadShareEl.textContent = `+${state.formatMoney(overheadPerUnit)}`;
     if (trueCostEl) trueCostEl.textContent = state.formatMoney(trueCost);
+    if (recRetailEl) recRetailEl.textContent = `${state.formatMoney(recRetail)} (+50%)`;
+    if (recWsEl) recWsEl.textContent = `${state.formatMoney(recWs)} (+25%)`;
+
     if (wsProfitEl) wsProfitEl.textContent = `${wsProfit >= 0 ? '+' : ''}${state.formatMoney(wsProfit)} (${wsMargin}%)`;
     if (rtProfitEl) rtProfitEl.textContent = `${rtProfit >= 0 ? '+' : ''}${state.formatMoney(rtProfit)} (${rtMargin}%)`;
     if (wsMarginBadge) wsMarginBadge.textContent = `${wsMargin >= 0 ? '+' : ''}${wsMargin}%`;
@@ -902,8 +1008,9 @@ class IIIStock {
 
     if (warningBox) {
       if ((retail > 0 && retail < trueCost) || (wholesale > 0 && wholesale < trueCost)) {
+        const loss = trueCost - Math.min(retail > 0 ? retail : trueCost, wholesale > 0 ? wholesale : trueCost);
         warningBox.classList.remove('hidden');
-        warningBox.innerHTML = `⚠️ Danger of Loss: Set Retail or Wholesale price is below true cost (${state.formatMoney(trueCost)}) including overhead!`;
+        warningBox.innerHTML = `⚠️ Danger of Loss: Set price is below true landed cost (${state.formatMoney(trueCost)}) by ${state.formatMoney(loss)} / unit!`;
       } else {
         warningBox.classList.add('hidden');
       }
@@ -992,7 +1099,7 @@ class IIIStock {
     const name = nameInput?.value.trim();
     const brand = brandInput?.value.trim() || 'Loro Piana';
     const category = this.batchSelectedCategory || 'Jackets';
-    const sizeLetter = this.batchSelectedLetterSize || 'M';
+    const sizeLetter = this.batchSelectedLetterSize || '';
     const sizeNumeric = this.batchSelectedNumericSize || '';
     const colorName = this.batchSelectedColorName || 'Noir Black';
     const colorHex = this.batchSelectedColorHex || '#0B0D12';
@@ -1020,39 +1127,161 @@ class IIIStock {
     const validImages = this.batchUploadedImages.filter(img => img && img.length > 0);
     const primaryImage = validImages[0] || '';
 
+    const existingItem = (this.batchEditingItemIndex !== null && this.batchStagedItems[this.batchEditingItemIndex]) ? this.batchStagedItems[this.batchEditingItemIndex] : null;
+
+    // Enforce either letter size or numeric size, never both
+    const finalLetter = sizeNumeric ? '' : sizeLetter;
+    const finalNumeric = sizeLetter ? '' : sizeNumeric;
+
     const item = {
-      id: `stk_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+      id: existingItem ? existingItem.id : `stk_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
       name,
       brand,
       category,
       icon: category.toLowerCase(),
-      sizeLetter,
-      sizeNumeric,
+      sizeLetter: finalLetter,
+      sizeNumeric: finalNumeric,
       colorName,
       colorHex,
       quantity,
-      initialStock: quantity,
+      initialStock: existingItem ? (existingItem.initialStock || quantity) : quantity,
       buyingPrice,
       minWholesalePrice,
       minRetailPrice,
-      image: primaryImage,
-      images: validImages,
-      createdAt: new Date().toISOString(),
+      image: primaryImage || (existingItem?.image || ''),
+      images: validImages.length > 0 ? validImages : (existingItem?.images || []),
+      createdAt: existingItem ? existingItem.createdAt : new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
 
-    this.batchStagedItems.push(item);
+    if (this.batchEditingItemIndex !== null) {
+      this.batchStagedItems[this.batchEditingItemIndex] = item;
+      this.batchEditingItemIndex = null;
+      window.III_State.showToast(`Updated "${name}" in batch lot!`, 'success');
+    } else {
+      this.batchStagedItems.push(item);
+      window.III_State.showToast(`Added "${name}" (${quantity} PCS) to batch!`, 'success');
+    }
+
     this.resetBatchItemBuilder();
     this.renderBatchStagedItems();
     this.updateBatchItemCalculations();
     this.updateBatchSummary();
+  }
 
-    window.III_State.showToast(`Added "${name}" (${quantity} PCS) to batch!`, 'success');
+  editStagedGarment(idx) {
+    const item = this.batchStagedItems[idx];
+    if (!item) return;
+
+    this.batchEditingItemIndex = idx;
+
+    const nameInput = document.getElementById('batch-item-name');
+    const brandInput = document.getElementById('batch-item-brand');
+    const qtyInput = document.getElementById('batch-item-qty');
+    const costInput = document.getElementById('batch-item-cost');
+    const wholesaleInput = document.getElementById('batch-item-wholesale');
+    const retailInput = document.getElementById('batch-item-retail');
+    const stageBtnText = document.getElementById('batch-stage-btn-text');
+
+    if (nameInput) nameInput.value = item.name || '';
+    if (brandInput) brandInput.value = item.brand || '';
+    if (qtyInput) qtyInput.value = item.quantity || 1;
+    if (costInput) costInput.value = item.buyingPrice || '';
+    if (wholesaleInput) wholesaleInput.value = item.minWholesalePrice || '';
+    if (retailInput) retailInput.value = item.minRetailPrice || '';
+    if (stageBtnText) stageBtnText.textContent = `✓ Update Garment Line #${idx + 1}`;
+
+    // Category
+    this.batchSelectedCategory = item.category || 'Jackets';
+    document.querySelectorAll('.batch-cat-btn').forEach(b => {
+      if (b.dataset.category === item.category) {
+        b.classList.add('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+        b.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
+      } else {
+        b.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+        b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
+      }
+    });
+
+    // Size Letter vs Numeric exclusivity
+    this.batchSelectedLetterSize = item.sizeLetter || '';
+    this.batchSelectedNumericSize = item.sizeNumeric || '';
+
+    document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
+      if (item.sizeLetter && b.dataset.size === item.sizeLetter) {
+        b.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        b.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
+      } else {
+        b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
+      }
+    });
+
+    const customNumInput = document.getElementById('batch-item-custom-size-num');
+    let matchedNum = false;
+    document.querySelectorAll('.batch-size-num-btn').forEach(b => {
+      if (item.sizeNumeric && b.dataset.size === item.sizeNumeric) {
+        b.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        b.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
+        matchedNum = true;
+      } else {
+        b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
+      }
+    });
+    if (customNumInput) {
+      customNumInput.value = (!matchedNum && item.sizeNumeric) ? item.sizeNumeric : '';
+    }
+
+    // Color
+    this.batchSelectedColorName = item.colorName || 'Noir Black';
+    this.batchSelectedColorHex = item.colorHex || '#0B0D12';
+    document.querySelectorAll('.batch-color-palette-btn').forEach(b => {
+      if (b.dataset.colorName === item.colorName) {
+        b.classList.add('ring-2', 'ring-blue-500', 'scale-110');
+      } else {
+        b.classList.remove('ring-2', 'ring-blue-500', 'scale-110');
+      }
+    });
+    const colorLabel = document.getElementById('batch-selected-color-label');
+    if (colorLabel) colorLabel.textContent = this.batchSelectedColorName;
+
+    // Images
+    this.batchUploadedImages = ['', '', ''];
+    const itemPhotos = (item.images && item.images.length > 0) ? item.images : (item.image ? [item.image] : []);
+    itemPhotos.forEach((imgData, sIdx) => {
+      if (sIdx < 3 && imgData) {
+        this.batchUploadedImages[sIdx] = imgData;
+        const prev = document.getElementById(`batch-img-preview-${sIdx}`);
+        const plc = document.getElementById(`batch-img-placeholder-${sIdx}`);
+        const rem = document.getElementById(`batch-img-remove-${sIdx}`);
+        if (prev) {
+          prev.src = imgData;
+          prev.classList.remove('hidden');
+        }
+        if (plc) plc.classList.add('hidden');
+        if (rem) {
+          rem.classList.remove('hidden');
+          rem.classList.add('flex');
+        }
+      }
+    });
+
+    this.renderBatchStagedItems();
+    this.updateBatchItemCalculations();
+
+    nameInput?.focus();
+    window.III_State.showToast(`Editing staged garment "${item.name}"`, 'info', 2000);
   }
 
   removeStagedGarment(idx) {
     if (idx >= 0 && idx < this.batchStagedItems.length) {
       this.batchStagedItems.splice(idx, 1);
+      if (this.batchEditingItemIndex === idx) {
+        this.resetBatchItemBuilder();
+      } else if (this.batchEditingItemIndex > idx) {
+        this.batchEditingItemIndex--;
+      }
       this.renderBatchStagedItems();
       this.updateBatchItemCalculations();
       this.updateBatchSummary();
@@ -1060,6 +1289,7 @@ class IIIStock {
   }
 
   resetBatchItemBuilder() {
+    this.batchEditingItemIndex = null;
     const nameInput = document.getElementById('batch-item-name');
     const brandInput = document.getElementById('batch-item-brand');
     const customNumInput = document.getElementById('batch-item-custom-size-num');
@@ -1067,6 +1297,7 @@ class IIIStock {
     const costInput = document.getElementById('batch-item-cost');
     const wholesaleInput = document.getElementById('batch-item-wholesale');
     const retailInput = document.getElementById('batch-item-retail');
+    const stageBtnText = document.getElementById('batch-stage-btn-text');
 
     if (nameInput) nameInput.value = '';
     if (brandInput) brandInput.value = '';
@@ -1075,6 +1306,7 @@ class IIIStock {
     if (costInput) costInput.value = '';
     if (wholesaleInput) wholesaleInput.value = '';
     if (retailInput) retailInput.value = '';
+    if (stageBtnText) stageBtnText.textContent = '+ Stage Garment Line to Batch Lot';
 
     // Reset categories
     document.querySelectorAll('.batch-cat-btn').forEach(b => {
@@ -1120,11 +1352,13 @@ class IIIStock {
     this.batchUploadedImages = ['', '', ''];
     [0, 1, 2].forEach(slotIdx => {
       const input = document.getElementById(`batch-img-file-${slotIdx}`);
+      const cameraInput = document.getElementById(`batch-camera-file-${slotIdx}`);
       const preview = document.getElementById(`batch-img-preview-${slotIdx}`);
       const placeholder = document.getElementById(`batch-img-placeholder-${slotIdx}`);
       const removeBtn = document.getElementById(`batch-img-remove-${slotIdx}`);
 
       if (input) input.value = '';
+      if (cameraInput) cameraInput.value = '';
       if (preview) {
         preview.src = '';
         preview.classList.add('hidden');
@@ -1161,7 +1395,7 @@ class IIIStock {
 
     const state = window.III_State;
     container.innerHTML = this.batchStagedItems.map((item, idx) => `
-      <tr class="hover:bg-slate-900/60 transition">
+      <tr class="hover:bg-slate-900/60 transition ${this.batchEditingItemIndex === idx ? 'bg-blue-950/40 border-l-2 border-blue-500' : ''}">
         <td class="py-2.5 px-3">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
@@ -1177,7 +1411,7 @@ class IIIStock {
           <div>${item.category}</div>
           <div class="text-slate-400 text-[10px] flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/20" style="background-color: ${item.colorHex || '#0B0D12'}"></span>
-            <span>${item.sizeLetter} ${item.sizeNumeric ? '(' + item.sizeNumeric + ')' : ''} &bull; ${item.colorName}</span>
+            <span>${item.sizeLetter || ''} ${item.sizeNumeric ? '(' + item.sizeNumeric + ')' : ''} &bull; ${item.colorName || 'Standard'}</span>
           </div>
         </td>
         <td class="py-2.5 px-3 text-center font-bold text-slate-200">
@@ -1190,9 +1424,14 @@ class IIIStock {
           ${state.formatMoney(item.minRetailPrice)}
         </td>
         <td class="py-2.5 px-3 text-right">
-          <button type="button" onclick="window.III_Stock.removeStagedGarment(${idx})" class="p-1 rounded-lg text-slate-400 hover:text-rose-400 transition" title="Remove Garment">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-          </button>
+          <div class="flex items-center justify-end gap-1">
+            <button type="button" onclick="window.III_Stock.editStagedGarment(${idx})" class="p-1.5 rounded-lg bg-blue-600/20 text-blue-300 hover:bg-blue-600 hover:text-white transition" title="Edit Staged Garment">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button type="button" onclick="window.III_Stock.removeStagedGarment(${idx})" class="p-1.5 rounded-lg bg-rose-600/20 text-rose-300 hover:bg-rose-600 hover:text-white transition" title="Remove Garment">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
         </td>
       </tr>
     `).join('');
@@ -1203,10 +1442,15 @@ class IIIStock {
     const garmentCost = this.batchStagedItems.reduce((sum, i) => sum + (Number(i.quantity || 0) * Number(i.buyingPrice || 0)), 0);
     const totalInvested = totalExp + garmentCost;
     const projectedRetail = this.batchStagedItems.reduce((sum, i) => sum + (Number(i.quantity || 0) * Number(i.minRetailPrice || 0)), 0);
-    const projectedProfit = Math.max(0, projectedRetail - totalInvested);
-    const projectedMargin = projectedRetail > 0 ? Math.round((projectedProfit / projectedRetail) * 100) : 0;
+    const projectedWholesale = this.batchStagedItems.reduce((sum, i) => sum + (Number(i.quantity || 0) * (Number(i.minWholesalePrice) || (Number(i.buyingPrice || 0) * 1.25))), 0);
+    
+    const projectedRetailProfit = Math.max(0, projectedRetail - totalInvested);
+    const projectedWsProfit = Math.max(0, projectedWholesale - totalInvested);
+    const minGuaranteed = projectedWsProfit > 0 ? Math.min(projectedRetailProfit, projectedWsProfit) : projectedRetailProfit;
+    const projectedMargin = projectedRetail > 0 ? Math.round((projectedRetailProfit / projectedRetail) * 100) : 0;
 
     const state = window.III_State;
+    const isRw = window.III_I18n?.currentLang === 'rw';
     const expEl = document.getElementById('batch-summary-expenses');
     const gCostEl = document.getElementById('batch-summary-garment-cost');
     const totInvEl = document.getElementById('batch-summary-total-invested');
@@ -1215,7 +1459,11 @@ class IIIStock {
     if (expEl) expEl.textContent = state.formatMoney(totalExp);
     if (gCostEl) gCostEl.textContent = state.formatMoney(garmentCost);
     if (totInvEl) totInvEl.textContent = state.formatMoney(totalInvested);
-    if (profitEl) profitEl.textContent = `+${state.formatMoney(projectedProfit)} (${projectedMargin}%)`;
+    if (profitEl) {
+      profitEl.textContent = isRw 
+        ? `Ntabwo munsi ya +${state.formatMoney(minGuaranteed)}`
+        : `Not less than +${state.formatMoney(minGuaranteed)}`;
+    }
   }
 
   async handleSaveBatch(e) {
@@ -1619,6 +1867,9 @@ class IIIStock {
     const imagesArray = this.uploadedImages.filter(Boolean);
     const primaryImage = imagesArray[0] || (this.editingItemId ? (this.stockList.find(i => i.id === this.editingItemId)?.image || '') : '');
 
+    const finalLetter = this.selectedNumericSize ? '' : this.selectedLetterSize;
+    const finalNumeric = this.selectedLetterSize ? '' : this.selectedNumericSize;
+
     const item = {
       id: this.editingItemId || `stk_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
       name,
@@ -1626,8 +1877,8 @@ class IIIStock {
       category: this.selectedCategory,
       icon: this.selectedCategory.toLowerCase(),
       batchId: batchId || null,
-      sizeLetter: this.selectedLetterSize,
-      sizeNumeric: this.selectedNumericSize,
+      sizeLetter: finalLetter,
+      sizeNumeric: finalNumeric,
       colorName: this.selectedColorName,
       colorHex: this.selectedColorHex,
       supplier: supplier || 'Direct Fashion Mill',

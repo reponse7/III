@@ -1,5 +1,5 @@
 /**
- * III Inventory - IndexedDB Database Storage Layer & Offline Sync Engine
+ * III Inventory - IndexedDB Database Storage Layer & Multi-Device Live Sync Engine
  */
 const DB_NAME = 'III_Inventory_DB';
 const DB_VERSION = 2;
@@ -8,6 +8,9 @@ class IIIDatabase {
   constructor() {
     this.db = null;
     this._initPromise = null;
+    this._syncTimer = null;
+    this._isSyncing = false;
+    this.lastServerTimestamp = 0;
   }
 
   async init() {
@@ -25,7 +28,7 @@ class IIIDatabase {
           db.createObjectStore('settings', { keyPath: 'key' });
         }
 
-        // Batches Store (New in v2)
+        // Batches Store
         if (!db.objectStoreNames.contains('batches')) {
           const batchStore = db.createObjectStore('batches', { keyPath: 'id' });
           batchStore.createIndex('batchNumber', 'batchNumber', { unique: false });
@@ -80,9 +83,14 @@ class IIIDatabase {
         }
       };
 
-      request.onsuccess = (event) => {
+      request.onsuccess = async (event) => {
         this.db = event.target.result;
         resolve(this.db);
+        
+        // Start cross-device sync once DB is open
+        setTimeout(() => {
+          this.initCrossDeviceSync();
+        }, 300);
       };
 
       request.onerror = (event) => {
@@ -94,7 +102,7 @@ class IIIDatabase {
     return this._initPromise;
   }
 
-  // Generic Helpers
+  // Generic Transaction Helper
   async _tx(storeName, mode, callback) {
     const db = await this.init();
     return new Promise((resolve, reject) => {
@@ -159,7 +167,9 @@ class IIIDatabase {
   }
 
   async saveSettings(config) {
-    return this.put('settings', { key: 'app_config', value: config, updatedAt: new Date().toISOString() });
+    const res = await this.put('settings', { key: 'app_config', value: config, updatedAt: new Date().toISOString() });
+    this.scheduleServerPush();
+    return res;
   }
 
   // =========================================================================
@@ -187,12 +197,15 @@ class IIIDatabase {
     batch.status = batch.status || 'Active';
     await this.put('batches', batch);
     await this.queueOfflineSync('batch_save', batch);
+    this.scheduleServerPush();
     return batch;
   }
 
   async deleteBatch(id) {
     await this.queueOfflineSync('batch_delete', { id });
-    return this.delete('batches', id);
+    const res = await this.delete('batches', id);
+    this.scheduleServerPush();
+    return res;
   }
 
   // =========================================================================
@@ -219,12 +232,15 @@ class IIIDatabase {
     item.updatedByStaffName = operator.name;
     await this.put('stock', item);
     await this.queueOfflineSync('stock_save', item);
+    this.scheduleServerPush();
     return item;
   }
 
   async deleteStockItem(id) {
     await this.queueOfflineSync('stock_delete', { id });
-    return this.delete('stock', id);
+    const res = await this.delete('stock', id);
+    this.scheduleServerPush();
+    return res;
   }
 
   async adjustStockQuantity(id, quantityDelta) {
@@ -235,6 +251,7 @@ class IIIDatabase {
     item.updatedAt = new Date().toISOString();
     await this.put('stock', item);
     await this.queueOfflineSync('stock_adjust', { id, quantityDelta, newQty });
+    this.scheduleServerPush();
     return item;
   }
 
@@ -263,6 +280,7 @@ class IIIDatabase {
     }
     await this.put('sales', sale);
     await this.queueOfflineSync('sale_save', sale);
+    this.scheduleServerPush();
     return sale;
   }
 
@@ -286,12 +304,15 @@ class IIIDatabase {
     }
     await this.put('expenses', expense);
     await this.queueOfflineSync('expense_save', expense);
+    this.scheduleServerPush();
     return expense;
   }
 
   async deleteExpense(id) {
     await this.queueOfflineSync('expense_delete', { id });
-    return this.delete('expenses', id);
+    const res = await this.delete('expenses', id);
+    this.scheduleServerPush();
+    return res;
   }
 
   // =========================================================================
@@ -334,6 +355,7 @@ class IIIDatabase {
 
     await this.saveSale(sale);
     await this.queueOfflineSync('debt_payment', { saleId, payment: paymentRecord });
+    this.scheduleServerPush();
     return sale;
   }
 
@@ -352,6 +374,7 @@ class IIIDatabase {
       createdAt: new Date().toISOString()
     };
     await this.add('audit', log);
+    this.scheduleServerPush();
     return log;
   }
 
@@ -370,7 +393,7 @@ class IIIDatabase {
       };
       await this.add('sync_queue', syncItem);
     } catch (e) {
-      console.warn('Sync queue offline append notice:', e);
+      console.warn('Sync queue append warning:', e);
     }
   }
 
@@ -387,6 +410,99 @@ class IIIDatabase {
       return await this.clear('sync_queue');
     } catch (e) {
       return null;
+    }
+  }
+
+  // =========================================================================
+  // CROSS-DEVICE MULTI-TERMINAL SYNCHRONIZATION ENGINE
+  // =========================================================================
+  async initCrossDeviceSync() {
+    try {
+      await this.pullFromServer();
+    } catch (err) {
+      console.warn('Initial server sync pull skipped (offline mode):', err.message);
+    }
+
+    // Periodic pull every 12 seconds for real-time collaboration across devices
+    if (!this._syncInterval) {
+      this._syncInterval = setInterval(() => {
+        this.pullFromServer().catch(() => {});
+      }, 12000);
+    }
+
+    // Auto-sync when device comes back online
+    window.addEventListener('online', () => {
+      this.pushToServer();
+      this.pullFromServer();
+    });
+  }
+
+  scheduleServerPush() {
+    if (this._syncTimer) clearTimeout(this._syncTimer);
+    this._syncTimer = setTimeout(() => {
+      this.pushToServer().catch(e => console.warn('Background sync push warning:', e));
+    }, 600);
+  }
+
+  async pushToServer() {
+    if (this._isSyncing) return;
+    try {
+      const payload = await this.exportAll();
+      const res = await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.serverTime) {
+          this.lastServerTimestamp = json.serverTime;
+        }
+      }
+    } catch (e) {
+      // Offline fallback: will sync automatically when back online
+    }
+  }
+
+  async pullFromServer() {
+    if (this._isSyncing) return;
+    try {
+      const res = await fetch('/api/sync', { method: 'GET' });
+      if (!res.ok) return;
+
+      const json = await res.json();
+      if (!json.success || !json.data || !json.data.data) {
+        // If server has no data yet, push local data up to establish baseline
+        const localStock = await this.getAll('stock');
+        if (localStock && localStock.length > 0) {
+          this.pushToServer();
+        }
+        return;
+      }
+
+      const serverData = json.data.data;
+      const serverTimestamp = json.data.serverTimestamp || json.serverTime || 0;
+
+      // Check if server is newer or local is empty
+      const localStock = await this.getAll('stock');
+      const localBatches = await this.getAll('batches');
+      const localSales = await this.getAll('sales');
+      const isLocalEmpty = localStock.length === 0 && localBatches.length === 0 && localSales.length === 0;
+
+      if (isLocalEmpty || (serverTimestamp > this.lastServerTimestamp && serverTimestamp > 0)) {
+        this._isSyncing = true;
+        await this.importAll(json.data);
+        this.lastServerTimestamp = serverTimestamp;
+        this._isSyncing = false;
+
+        // Notify app to re-render with the latest cross-device state
+        if (window.III_State) {
+          window.III_State.emit('refreshAll');
+          window.III_State.emit('stockUpdated');
+        }
+      }
+    } catch (e) {
+      this._isSyncing = false;
     }
   }
 
@@ -458,6 +574,7 @@ class IIIDatabase {
     await this.clear('expenses');
     await this.clear('audit');
     await this.clear('sync_queue');
+    this.scheduleServerPush();
   }
 }
 

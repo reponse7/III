@@ -52,13 +52,15 @@ class IIISales {
       searchInput.addEventListener('input', () => this.renderStockGrid());
     }
 
-    const btnCameraSearch = document.getElementById('btn-pos-camera-search');
     const fileCameraSearch = document.getElementById('pos-camera-search-file');
+    const fileCameraDirect = document.getElementById('pos-camera-direct-file');
     const btnClearVisual = document.getElementById('btn-pos-clear-visual-search');
 
-    if (btnCameraSearch && fileCameraSearch) {
-      btnCameraSearch.addEventListener('click', () => fileCameraSearch.click());
+    if (fileCameraSearch) {
       fileCameraSearch.addEventListener('change', (e) => this.handleVisualSearch(e));
+    }
+    if (fileCameraDirect) {
+      fileCameraDirect.addEventListener('change', (e) => this.handleVisualSearch(e));
     }
 
     if (btnClearVisual) {
@@ -239,51 +241,56 @@ class IIISales {
           const g = Math.round(gSum / count);
           const b = Math.round(bSum / count);
 
-          // RGB to HSL
-          const rNorm = r / 255, gNorm = g / 255, bNorm = b / 255;
-          const max = Math.max(rNorm, gNorm, bNorm), min = Math.min(rNorm, gNorm, bNorm);
-          let h, s, l = (max + min) / 2;
+          const PALETTE_MAP = {
+            'Noir Black': { r: 11, g: 13, b: 18, aliases: ['black', 'noir', 'dark', 'nero'] },
+            'Pure White': { r: 255, g: 255, b: 255, aliases: ['white', 'ivory', 'light', 'snow', 'blanc'] },
+            'Charcoal Slate': { r: 51, g: 65, b: 85, aliases: ['charcoal', 'slate', 'grey', 'gray', 'anthracite'] },
+            'Cream Ivory': { r: 254, g: 243, b: 199, aliases: ['cream', 'ivory', 'beige', 'vanilla'] },
+            'Camel Melange': { r: 193, g: 154, b: 107, aliases: ['camel', 'tan', 'khaki', 'brown', 'biscotti'] },
+            'Midnight Navy': { r: 15, g: 23, b: 42, aliases: ['navy', 'midnight', 'blue', 'dark blue'] },
+            'Royal Cobalt': { r: 30, g: 64, b: 175, aliases: ['cobalt', 'royal', 'blue', 'sapphire'] },
+            'Emerald Silk': { r: 6, g: 95, b: 70, aliases: ['emerald', 'green', 'forest', 'jade'] },
+            'Burgundy Wine': { r: 127, g: 29, b: 29, aliases: ['burgundy', 'wine', 'maroon', 'bordeaux'] },
+            'Crimson Red': { r: 220, g: 38, b: 38, aliases: ['crimson', 'red', 'scarlet', 'ruby'] },
+            'Champagne Gold': { r: 212, g: 175, b: 55, aliases: ['champagne', 'gold', 'yellow', 'amber'] },
+            'Espresso Mocha': { r: 62, g: 39, b: 35, aliases: ['espresso', 'mocha', 'brown', 'chocolate'] },
+            'Sand Khaki': { r: 168, g: 162, b: 158, aliases: ['sand', 'khaki', 'stone', 'taupe'] },
+            'Lilac Purple': { r: 139, g: 92, b: 246, aliases: ['lilac', 'purple', 'violet', 'lavender'] },
+            'Blush Rose': { r: 244, g: 63, b: 94, aliases: ['blush', 'rose', 'pink', 'coral'] },
+            'Olive Drab': { r: 63, g: 98, b: 18, aliases: ['olive', 'army', 'moss', 'sage'] }
+          };
 
-          if (max === min) {
-            h = s = 0;
-          } else {
-            const d = max - min;
-            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-            switch (max) {
-              case rNorm: h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0); break;
-              case gNorm: h = (bNorm - rNorm) / d + 2; break;
-              case bNorm: h = (rNorm - gNorm) / d + 4; break;
+          // Find closest palette matches by Euclidean distance in RGB
+          let bestColor = 'Noir Black';
+          let minDistance = Infinity;
+          const scoredPalette = [];
+
+          for (const [name, data] of Object.entries(PALETTE_MAP)) {
+            const dist = Math.sqrt(
+              Math.pow(r - data.r, 2) +
+              Math.pow(g - data.g, 2) +
+              Math.pow(b - data.b, 2)
+            );
+            scoredPalette.push({ name, dist, aliases: data.aliases });
+            if (dist < minDistance) {
+              minDistance = dist;
+              bestColor = name;
             }
-            h /= 6;
           }
-          const hueDeg = Math.round(h * 360);
-          const satPct = Math.round(s * 100);
-          const lumPct = Math.round(l * 100);
 
-          let detectedColor = 'Charcoal';
-          let hex = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+          scoredPalette.sort((a, b) => a.dist - b.dist);
+          // Top 3 closest palette names
+          const topColorNames = scoredPalette.slice(0, 3).map(p => p.name.toLowerCase());
+          const topAliases = scoredPalette.slice(0, 3).flatMap(p => p.aliases);
 
-          if (lumPct < 20) {
-            detectedColor = 'Black';
-          } else if (lumPct > 82 && satPct < 25) {
-            detectedColor = 'White';
-          } else if (satPct < 15) {
-            detectedColor = 'Charcoal';
-          } else if (hueDeg >= 190 && hueDeg <= 265) {
-            detectedColor = 'Navy';
-          } else if (hueDeg >= 340 || hueDeg <= 18) {
-            detectedColor = 'Burgundy';
-          } else if (hueDeg > 18 && hueDeg <= 55) {
-            detectedColor = 'Camel';
-          } else if (hueDeg > 55 && hueDeg <= 165) {
-            detectedColor = 'Olive';
-          } else if (hueDeg > 265 && hueDeg < 340) {
-            detectedColor = 'Lilac';
-          }
+          const hex = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 
           this.visualSearch = {
             previewUrl: imgUrl,
-            colorName: detectedColor,
+            colorName: bestColor,
+            topColors: topColorNames,
+            topAliases: topAliases,
+            rgb: { r, g, b },
             hex: hex
           };
 
@@ -294,12 +301,12 @@ class IIISales {
 
           if (indicator && previewImg && metaText) {
             previewImg.src = imgUrl;
-            metaText.innerHTML = `Matched Tone: <strong class="text-amber-400 font-bold">${detectedColor}</strong> (RGB ${r},${g},${b})`;
+            metaText.innerHTML = `Matched Tone: <strong class="text-amber-400 font-bold">${bestColor}</strong> <span class="text-slate-400">(${scoredPalette[1].name} &amp; ${scoredPalette[2].name} similar)</span>`;
             indicator.classList.remove('hidden');
             indicator.classList.add('flex');
           }
 
-          window.III_State.showToast(`Visual Match: Filtered garments by ${detectedColor} palette`, 'success', 3000);
+          window.III_State.showToast(`Visual Match: Filtered garments by ${bestColor} spectrum`, 'success', 3000);
           this.renderStockGrid();
         };
         img.src = imgUrl;
@@ -314,6 +321,8 @@ class IIISales {
     this.visualSearch = null;
     const fileInput = document.getElementById('pos-camera-search-file');
     if (fileInput) fileInput.value = '';
+    const fileDirect = document.getElementById('pos-camera-direct-file');
+    if (fileDirect) fileDirect.value = '';
     const indicator = document.getElementById('pos-visual-search-indicator');
     if (indicator) {
       indicator.classList.add('hidden');
@@ -332,41 +341,66 @@ class IIISales {
   renderStockGrid() {
     const container = document.getElementById('pos-stock-grid');
     const searchInput = document.getElementById('pos-search-input');
-    const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+    const rawQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
     if (!container) return;
 
-    let filtered = this.stockList;
+    let filtered = [...this.stockList];
 
-    // Filter Visual Search
-    if (this.visualSearch && this.visualSearch.colorName) {
-      const colorQuery = this.visualSearch.colorName.toLowerCase();
-      filtered = filtered.filter(item => {
-        const itemColor = (item.colorName || '').toLowerCase();
-        const itemName = (item.name || '').toLowerCase();
-        return itemColor.includes(colorQuery) || itemName.includes(colorQuery);
-      });
-    }
-
-    // Filter Category
+    // 1. Filter Category
     if (this.selectedCategory !== 'all') {
       filtered = filtered.filter(item => (item.category || '').toLowerCase() === this.selectedCategory.toLowerCase());
     }
 
-    // Filter Visual Color Swatch
+    // 2. Filter Visual Color Swatch
     if (this.selectedColorFilter !== 'all') {
       filtered = filtered.filter(item => (item.colorName || '').toLowerCase().includes(this.selectedColorFilter.toLowerCase()));
     }
 
-    // Filter Query
-    if (query) {
+    // 3. Filter Query (supports smallest substring tokens and multi-term match)
+    if (rawQuery) {
+      const tokens = rawQuery.split(/\s+/).filter(Boolean);
       filtered = filtered.filter(item => {
         const name = (item.name || '').toLowerCase();
         const brand = (item.brand || '').toLowerCase();
         const color = (item.colorName || '').toLowerCase();
-        const size = `${item.sizeLetter || ''} ${item.sizeNumeric || ''}`.toLowerCase();
-        return name.includes(query) || brand.includes(query) || color.includes(query) || size.includes(query);
+        const category = (item.category || '').toLowerCase();
+        const sizeL = (item.sizeLetter || '').toLowerCase();
+        const sizeN = (item.sizeNumeric ? String(item.sizeNumeric) : '').toLowerCase();
+        const sku = (item.sku || '').toLowerCase();
+        const batchNum = (item.batchNumber ? String(item.batchNumber) : '').toLowerCase();
+        const combined = `${name} ${brand} ${color} ${category} ${sizeL} ${sizeN} ${sku} ${batchNum}`;
+
+        return tokens.every(token => combined.includes(token));
       });
+    }
+
+    // 4. Filter Visual Search (High accuracy with smallest match fallback)
+    if (this.visualSearch && this.visualSearch.topColors) {
+      const topColors = this.visualSearch.topColors;
+      const topAliases = this.visualSearch.topAliases || [];
+
+      // Rank items by match quality
+      const scoredItems = filtered.map(item => {
+        const itemColor = (item.colorName || '').toLowerCase();
+        const itemName = (item.name || '').toLowerCase();
+        let score = 0;
+
+        if (itemColor.includes(topColors[0])) score += 100;
+        else if (topColors.some(c => itemColor.includes(c))) score += 70;
+        else if (topAliases.some(a => itemColor.includes(a) || itemName.includes(a))) score += 40;
+
+        return { item, score };
+      });
+
+      const matchedItems = scoredItems.filter(s => s.score > 0);
+      if (matchedItems.length > 0) {
+        matchedItems.sort((a, b) => b.score - a.score);
+        filtered = matchedItems.map(s => s.item);
+      } else {
+        // Fallback to top items so user always sees the closest available products
+        filtered = this.stockList.slice(0, 6);
+      }
     }
 
     if (filtered.length === 0) {
