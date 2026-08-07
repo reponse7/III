@@ -203,25 +203,17 @@ class IIIAuth {
     const config = window.III_State.storeConfig || { adminPin: '8614' };
     const pin = this.currentPinInput;
 
-    // 1. Root Developer Architect God-Mode Match (PIN: 8614)
-    if (pin === '8614') {
-      window.III_State.currentStaffName = 'Developer Architect';
+    // 1. Direct Master Executive Admin Match (PIN: 8614 or custom adminPin)
+    if (pin === '8614' || pin === (config.adminPin || '8614')) {
+      const adminName = config.ownerName || 'Master Executive Admin';
+      window.III_State.currentStaffName = adminName;
       window.III_State.activeStaffMember = null;
-      if (window.III_DB) window.III_DB.logPinAudit('Developer Architect', 'developer', 'Login Authentication', 'System Root', 'GRANTED', 'Root Developer God-Mode Initialized');
-      await this.runLoginTransition('Root Developer God-Mode', 'developer', 'Developer Architect');
+      if (window.III_DB) window.III_DB.logPinAudit(adminName, 'admin', 'Login Authentication', 'Main Boutique', 'GRANTED', 'Master Admin Login Successful');
+      await this.runLoginTransition(adminName, 'admin');
       return;
     }
 
-    // 2. Direct Master Executive Admin Match
-    if (pin === (config.adminPin || '8614')) {
-      window.III_State.currentStaffName = config.ownerName || 'Master Executive Admin';
-      window.III_State.activeStaffMember = null;
-      if (window.III_DB) window.III_DB.logPinAudit(config.ownerName || 'Master Executive Admin', 'admin', 'Login Authentication', 'Main Boutique', 'GRANTED', 'Master Admin Login Successful');
-      await this.runLoginTransition(config.ownerName || 'Master Executive Admin', 'admin');
-      return;
-    }
-
-    // 3. Direct Staff Member Match (from staff roster)
+    // 2. Direct Staff Member Match (from staff roster)
     const staff = this.findStaffByPin(pin);
     if (staff) {
       if (staff.suspended || staff.status === 'suspended') {
@@ -240,7 +232,7 @@ class IIIAuth {
       return;
     }
 
-    // 4. Incorrect PIN Entry
+    // 3. Incorrect PIN Entry
     if (window.III_DB) window.III_DB.logPinAudit('Unknown Client', 'guest', 'Login Authentication', 'Terminal', 'DENIED', 'Invalid 4-digit PIN attempt');
     this.triggerDotError('login-dots');
     window.III_State.showToast('Invalid 4-Digit Security PIN', 'error');
@@ -260,7 +252,7 @@ class IIIAuth {
     const steps = [
       { pct: 30, text: 'Authorizing Secure Session...' },
       { pct: 70, text: 'Loading Real-Time RWF Ledger & Telemetry...' },
-      { pct: 100, text: `Welcome, ${staffName || (roleId === 'developer' ? 'Developer Architect' : roleId === 'admin' ? 'Master Admin' : 'Staff')}` }
+      { pct: 100, text: `Welcome, ${staffName || (roleId === 'admin' ? 'Master Admin' : 'Staff')}` }
     ];
 
     for (const step of steps) {
@@ -281,27 +273,17 @@ class IIIAuth {
     window.III_State.userRole = role;
     if (staffName) window.III_State.currentStaffName = staffName;
     
-    // Privacy is unlocked by default for developer root
-    if (role === 'developer') {
-      window.III_State.isPrivacyLocked = false;
-      document.body.classList.remove('privacy-blur-active');
-    } else {
-      window.III_State.isPrivacyLocked = true; // Locked by default for admin and staff
-      document.body.classList.add('privacy-blur-active');
-    }
+    // Privacy is masked by default for staff security
+    window.III_State.isPrivacyLocked = true;
+    document.body.classList.add('privacy-blur-active');
 
-    const displayName = role === 'developer'
-      ? 'Developer Architect'
-      : role === 'admin' 
-        ? (window.III_State.storeConfig?.ownerName || 'Master Admin') 
-        : (window.III_State.currentStaffName || 'Floor Staff');
+    const displayName = role === 'admin' 
+      ? (window.III_State.storeConfig?.ownerName || 'Master Admin') 
+      : (window.III_State.currentStaffName || 'Floor Staff');
 
     // Update Role Badges & Staff Identity Display
     document.querySelectorAll('.user-role-badge').forEach(el => {
-      if (role === 'developer') {
-        el.textContent = '👑 Developer (Root 8614)';
-        el.className = 'user-role-badge bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-      } else if (role === 'admin') {
+      if (role === 'admin') {
         el.textContent = '👑 Master Admin';
         el.className = 'user-role-badge bg-amber-500/20 text-amber-300 border-amber-500/40';
       } else {
@@ -317,42 +299,20 @@ class IIIAuth {
 
     // Role-based Tab Access Restriction
     document.querySelectorAll('.admin-only-tab').forEach(el => {
-      if (role === 'admin' || role === 'developer') {
+      if (role === 'admin') {
         el.classList.remove('hidden');
       } else {
         el.classList.add('hidden');
       }
     });
 
-    // Developer Nav Buttons & Tabs
+    // Developer Nav Buttons & Tabs are suppressed
     document.querySelectorAll('.developer-only-tab').forEach(el => {
-      if (role === 'developer' || role === 'admin') {
-        el.classList.remove('hidden');
-      } else {
-        el.classList.add('hidden');
-      }
+      el.classList.add('hidden');
     });
-    const navDevDesktop = document.getElementById('nav-btn-developer');
-    const navDevMobile = document.getElementById('mobile-nav-btn-developer');
-    if (navDevDesktop) {
-      if (role === 'developer' || role === 'admin') {
-        navDevDesktop.classList.remove('hidden');
-      } else {
-        navDevDesktop.classList.add('hidden');
-      }
-    }
-    if (navDevMobile) {
-      if (role === 'developer' || role === 'admin') {
-        navDevMobile.classList.remove('hidden');
-      } else {
-        navDevMobile.classList.add('hidden');
-      }
-    }
 
     // Navigation on login
-    if (role === 'developer') {
-      window.III_App?.switchTab('developer');
-    } else if (role === 'staff') {
+    if (role === 'staff') {
       window.III_App?.switchTab('sales');
     } else {
       window.III_App?.switchTab('dashboard');

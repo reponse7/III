@@ -318,7 +318,7 @@ class IIIDatabase {
   // =========================================================================
   // DEBT INSTALLMENTS & RECOVERY
   // =========================================================================
-  async recordDebtPayment(saleId, paymentAmount, paymentMethod = 'Cash', note = '') {
+  async recordDebtPayment(saleId, paymentAmount, paymentMethod = 'Cash', note = '', staffName = '') {
     const sale = await this.getSale(saleId);
     if (!sale || !sale.isDebt) throw new Error('Debt record not found for sale: ' + saleId);
     
@@ -326,33 +326,46 @@ class IIIDatabase {
     if (amount <= 0) throw new Error('Payment amount must be greater than 0');
 
     const operator = this.getCurrentOperator();
+    const recordedBy = staffName || operator.name || 'Admin';
 
-    if (!sale.debtDetails.payments) {
-      sale.debtDetails.payments = [];
-    }
+    // Initialize payment history array
+    if (!sale.debtDetails) sale.debtDetails = {};
+    if (!sale.debtDetails.payments) sale.debtDetails.payments = [];
 
     const paymentRecord = {
-      id: 'pay_' + Date.now(),
-      amount: amount,
-      paymentMethod: paymentMethod,
-      note: note,
-      date: new Date().toISOString(),
-      collectedByStaffName: operator.name,
-      collectedById: operator.id
+      id: 'pay_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+      amount,
+      paymentMethod: paymentMethod || 'Cash',
+      note: note || '',
+      date: new Date().toISOString().split('T')[0],
+      recordedAt: new Date().toISOString(),
+      collectedByStaffName: recordedBy,
+      collectedById: operator.id || 'admin'
     };
 
     sale.debtDetails.payments.push(paymentRecord);
 
-    sale.debtDetails.amountPaid = (Number(sale.debtDetails.amountPaid) || 0) + amount;
-    sale.debtDetails.remainingBalance = Math.max(0, (Number(sale.totalAmount) || 0) - sale.debtDetails.amountPaid);
+    // Recalculate totals from all payments
+    const totalCollected = sale.debtDetails.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    const originalTotal = Number(sale.totalAmount || sale.total) || 0;
 
+    sale.debtDetails.collectedAmount = totalCollected;
+    sale.debtDetails.amountPaid = totalCollected; // keep legacy field in sync
+    sale.debtDetails.remainingBalance = Math.max(0, originalTotal - totalCollected);
+
+    // Clear debt status if fully paid
     if (sale.debtDetails.remainingBalance <= 0) {
       sale.debtDetails.status = 'settled';
+      sale.debtDetails.fullyPaid = true;
+      sale.debtDetails.paidAt = new Date().toISOString();
       sale.debtDetails.settledAt = new Date().toISOString();
+      sale.isDebt = false; // Moves out of debt receivables
     } else {
       sale.debtDetails.status = 'partial';
+      sale.debtDetails.fullyPaid = false;
     }
 
+    sale.updatedAt = new Date().toISOString();
     await this.saveSale(sale);
     await this.queueOfflineSync('debt_payment', { saleId, payment: paymentRecord });
     this.scheduleServerPush();

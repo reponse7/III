@@ -398,29 +398,47 @@ class IIIDashboard {
     let cardRevenue = 0;
     let momoRevenue = 0;
     let bankRevenue = 0;
-    let debtReceivables = 0;
+    let debtReceivables = 0;   // Money still owed (uncollected)
+    let collectedFromDebt = 0; // Installments already paid on debts
 
     sales.forEach(s => {
-      const amt = Number(s.totalAmount) || 0;
-      const profit = Number(s.totalProfit) || 0;
+      const saleTotal = Number(s.totalAmount) || 0;
       const qty = Number(s.quantity) || 1;
-
-      revenue += amt;
-      grossProfit += profit;
       totalUnitsSold += qty;
 
       if (s.isDebt && s.debtDetails) {
-        debtReceivables += Number(s.debtDetails.remainingBalance) || 0;
-        const paid = Number(s.debtDetails.amountPaid) || 0;
-        if (s.paymentMethod === 'Card') cardRevenue += paid;
-        else if (s.paymentMethod === 'MoMo') momoRevenue += paid;
-        else if (s.paymentMethod === 'Bank') bankRevenue += paid;
-        else cashRevenue += paid;
+        // Debt sale: only count what has been collected as revenue
+        const remaining = Number(s.debtDetails.remainingBalance) || 0;
+        const collected = Number(s.debtDetails.collectedAmount || s.debtDetails.amountPaid) || 0;
+        debtReceivables += remaining;
+        collectedFromDebt += collected;
+
+        // Revenue contribution = only collected portion
+        revenue += collected;
+
+        // Profit contribution proportional to collected amount
+        if (saleTotal > 0 && collected > 0) {
+          const saleProfit = Number(s.totalProfit) || 0;
+          const collectionRatio = Math.min(1, collected / saleTotal);
+          grossProfit += saleProfit * collectionRatio;
+        }
+
+        // Tender breakdown for collected debt
+        if (collected > 0) {
+          if (s.paymentMethod === 'Card') cardRevenue += collected;
+          else if (s.paymentMethod === 'MoMo') momoRevenue += collected;
+          else if (s.paymentMethod === 'Bank') bankRevenue += collected;
+          else cashRevenue += collected;
+        }
       } else {
-        if (s.paymentMethod === 'Card') cardRevenue += amt;
-        else if (s.paymentMethod === 'MoMo') momoRevenue += amt;
-        else if (s.paymentMethod === 'Bank') bankRevenue += amt;
-        else cashRevenue += amt;
+        // Cash / card / full payment — count entirely as revenue
+        revenue += saleTotal;
+        grossProfit += Number(s.totalProfit) || 0;
+
+        if (s.paymentMethod === 'Card') cardRevenue += saleTotal;
+        else if (s.paymentMethod === 'MoMo') momoRevenue += saleTotal;
+        else if (s.paymentMethod === 'Bank') bankRevenue += saleTotal;
+        else cashRevenue += saleTotal;
       }
     });
 

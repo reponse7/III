@@ -1143,17 +1143,33 @@ class IIIAdmin {
     }
 
     const currentBalance = Number(this.selectedDebtSale.debtDetails.remainingBalance) || 0;
-    if (amount > currentBalance) {
+    if (amount > currentBalance + 1) {
       window.III_State.showToast(`Amount exceeds balance due (${window.III_State.formatMoney(currentBalance)})`, 'warning');
       return;
     }
 
     const db = window.III_DB;
-    const updatedSale = await db.recordDebtPayment(this.selectedDebtSale.id, amount, method, note);
-    await db.logAudit('Debt Installment Payment Logged', { saleId: updatedSale.id, client: updatedSale.debtDetails.clientName, amount, method });
+    const staffName = window.III_State.currentStaffName || 'Admin';
+    const updatedSale = await db.recordDebtPayment(this.selectedDebtSale.id, amount, method, note, staffName);
+    await db.logAudit('Debt Installment Payment Logged', {
+      saleId: updatedSale.id,
+      client: updatedSale.debtDetails?.clientName,
+      amount,
+      method,
+      newBalance: updatedSale.debtDetails?.remainingBalance,
+      fullyPaid: updatedSale.debtDetails?.fullyPaid
+    });
 
-    window.III_State.showToast(`Installment of ${window.III_State.formatMoney(amount)} successfully posted!`, 'success');
+    const isFullyPaid = updatedSale.debtDetails?.fullyPaid || updatedSale.debtDetails?.remainingBalance <= 0;
+    if (isFullyPaid) {
+      window.III_State.showToast(`✅ DEBT CLEARED! ${updatedSale.debtDetails?.clientName || 'Client'} has fully settled their account.`, 'success', 4000);
+    } else {
+      const newBalance = updatedSale.debtDetails?.remainingBalance || 0;
+      window.III_State.showToast(`Payment of ${window.III_State.formatMoney(amount)} recorded. New balance: ${window.III_State.formatMoney(newBalance)}`, 'success', 3000);
+    }
+
     window.III_State.emit('saleCompleted', updatedSale);
+    window.III_State.emit('debtUpdated', updatedSale);
 
     document.getElementById('debt-detail-modal').classList.add('modal-hidden');
     this.selectedDebtSale = null;

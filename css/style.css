@@ -1518,3 +1518,71 @@ body.light .batch-brand-chip:hover {
   background-color: #f1f5f9 !important;
 }
 
+/* ========================================================================= */
+/* ULTRA-CLEAR HIGH-CONTRAST SELECTION HIGHLIGHTS (Sizes, Categories, Items) */
+/* ========================================================================= */
+
+.active-size-chip {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  border-color: #60a5fa !important;
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+  transform: scale(1.08) !important;
+  z-index: 10 !important;
+}
+
+.active-category-chip {
+  background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%) !important;
+  color: #93c5fd !important;
+  font-weight: 800 !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.5) !important;
+  transform: translateY(-2px) !important;
+}
+
+.active-color-swatch {
+  box-shadow: 0 0 0 3px #3b82f6, 0 0 15px rgba(59, 130, 246, 0.8) !important;
+  transform: scale(1.22) !important;
+}
+
+.active-editing-row {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.15) 0%, rgba(30, 41, 59, 0.8) 100%) !important;
+  border-left: 4px solid #3b82f6 !important;
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25) !important;
+}
+
+.active-catalog-item-card {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.35) !important;
+  transform: translateY(-3px) !important;
+}
+
+/* Light Mode Overrides for Active Highlighting */
+html[data-theme="light"] .active-size-chip,
+html.light .active-size-chip,
+body.light .active-size-chip {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+  color: #ffffff !important;
+  border-color: #1e3a8a !important;
+  box-shadow: 0 0 12px rgba(29, 78, 216, 0.45) !important;
+}
+
+html[data-theme="light"] .active-category-chip,
+html.light .active-category-chip,
+body.light .active-category-chip {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+  color: #1e3a8a !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.25) !important;
+}
+
+html[data-theme="light"] .active-editing-row,
+html.light .active-editing-row,
+body.light .active-editing-row {
+  background: linear-gradient(90deg, rgba(219, 234, 254, 0.8) 0%, #ffffff 100%) !important;
+  border-left: 4px solid #1d4ed8 !important;
+  box-shadow: 0 4px 16px rgba(29, 78, 216, 0.15) !important;
+}
+
+

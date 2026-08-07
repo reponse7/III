@@ -130,10 +130,10 @@ class IIIStock {
     document.querySelectorAll('.batch-cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.batch-cat-btn').forEach(b => {
-          b.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+          b.classList.remove('active-category-chip', 'border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
           b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
         });
-        btn.classList.add('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+        btn.classList.add('active-category-chip');
         btn.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
         this.batchSelectedCategory = btn.dataset.category || 'Jackets';
       });
@@ -155,17 +155,17 @@ class IIIStock {
       btn.addEventListener('click', () => {
         // Clear numeric sizing
         document.querySelectorAll('.batch-size-num-btn').forEach(b => {
-          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
         });
         if (batchCustomNumInput) batchCustomNumInput.value = '';
         this.batchSelectedNumericSize = '';
 
         document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
-          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
         });
-        btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        btn.classList.add('active-size-chip');
         btn.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
         this.batchSelectedLetterSize = btn.dataset.size || 'M';
       });
@@ -176,7 +176,7 @@ class IIIStock {
       btn.addEventListener('click', () => {
         // Clear letter sizing
         document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
-          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
         });
         this.batchSelectedLetterSize = '';
@@ -184,14 +184,14 @@ class IIIStock {
         if (batchCustomNumInput) batchCustomNumInput.value = '';
         if (this.batchSelectedNumericSize === btn.dataset.size) {
           this.batchSelectedNumericSize = '';
-          btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          btn.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           btn.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
         } else {
           document.querySelectorAll('.batch-size-num-btn').forEach(b => {
-            b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+            b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
             b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
           });
-          btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          btn.classList.add('active-size-chip');
           btn.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
           this.batchSelectedNumericSize = btn.dataset.size || '';
         }
@@ -377,10 +377,10 @@ class IIIStock {
     document.querySelectorAll('.apparel-cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.apparel-cat-btn').forEach(b => {
-          b.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+          b.classList.remove('active-category-chip', 'border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
           b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
         });
-        btn.classList.add('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+        btn.classList.add('active-category-chip');
         btn.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
 
         this.selectedCategory = btn.dataset.category || 'Jackets';
@@ -403,17 +403,17 @@ class IIIStock {
       btn.addEventListener('click', () => {
         // Clear numeric sizing
         document.querySelectorAll('.size-num-btn').forEach(b => {
-          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
         });
         if (customNumInput) customNumInput.value = '';
         this.selectedNumericSize = '';
 
         document.querySelectorAll('.size-letter-btn').forEach(b => {
-          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
         });
-        btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        btn.classList.add('active-size-chip');
         btn.classList.remove('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
 
         this.selectedLetterSize = btn.dataset.size || 'M';
@@ -425,7 +425,7 @@ class IIIStock {
       btn.addEventListener('click', () => {
         // Clear letter sizing
         document.querySelectorAll('.size-letter-btn').forEach(b => {
-          b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
         });
         this.selectedLetterSize = '';
@@ -433,14 +433,14 @@ class IIIStock {
         if (customNumInput) customNumInput.value = '';
         if (this.selectedNumericSize === btn.dataset.size) {
           this.selectedNumericSize = '';
-          btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          btn.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
           btn.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
         } else {
           document.querySelectorAll('.size-num-btn').forEach(b => {
-            b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+            b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
             b.classList.add('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
           });
-          btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+          btn.classList.add('active-size-chip');
           btn.classList.remove('bg-slate-900/80', 'text-slate-400', 'border-slate-800');
           this.selectedNumericSize = btn.dataset.size || '';
         }
@@ -650,31 +650,11 @@ class IIIStock {
 
   // =========================================================================
   // BATCH FINANCIAL ENGINE & DEEP LOSS-PREVENTION ANALYTICS
+  // Per-Item True Landed Cost: TLC_i = buyingPrice_i + overhead_i
+  // Overhead is proportional to item buying price, minimum 1 RWF so TLC > buyingPrice always.
   // =========================================================================
   calculateBatchFinancials(batch) {
     const batchItems = this.stockList.filter(item => item.batchId === batch.id);
-
-    let totalUnits = 0;
-    let remainingUnits = 0;
-    let garmentsProcurementCost = 0;
-    let estimatedRetailRealization = 0;
-    let estimatedWholesaleRealization = 0;
-
-    batchItems.forEach(item => {
-      const initial = Number(item.initialStock || item.initialQuantity || item.quantity || 0);
-      const current = Number(item.quantity || 0);
-      const cost = Number(item.buyingPrice || 0);
-      const retail = Number(item.minRetailPrice || 0);
-      const wholesale = Number(item.minWholesalePrice || cost * 1.3);
-
-      totalUnits += initial;
-      remainingUnits += current;
-      garmentsProcurementCost += (initial * cost);
-      estimatedRetailRealization += (initial * retail);
-      estimatedWholesaleRealization += (initial * wholesale);
-    });
-
-    const unitsSold = Math.max(0, totalUnits - remainingUnits);
 
     // Sum Batch Expenses (Freight, Customs, Shipping, Tailoring)
     let batchExpensesTotal = 0;
@@ -682,42 +662,113 @@ class IIIStock {
       batchExpensesTotal += Number(exp.amount || 0);
     });
 
+    // Compute aggregate metrics and weighted cost base for proportional overhead
+    let totalUnits = 0;
+    let remainingUnits = 0;
+    let garmentsProcurementCost = 0;
+    let estimatedRetailRealization = 0;
+    let estimatedWholesaleRealization = 0;
+    let totalWeightedCostUnits = 0;
+
+    batchItems.forEach(item => {
+      const initial = Number(item.initialStock || item.initialQuantity || item.quantity || 0);
+      const cost = Number(item.buyingPrice || 0);
+      const retail = Number(item.minRetailPrice || 0);
+      const wholesale = Number(item.minWholesalePrice || cost * 1.3);
+
+      totalUnits += initial;
+      remainingUnits += Number(item.quantity || 0);
+      garmentsProcurementCost += (initial * cost);
+      estimatedRetailRealization += (initial * retail);
+      estimatedWholesaleRealization += (initial * wholesale);
+      totalWeightedCostUnits += (initial * cost);
+    });
+
+    const unitsSold = Math.max(0, totalUnits - remainingUnits);
     const totalBatchInvestment = garmentsProcurementCost + batchExpensesTotal;
-    const overheadPerUnit = totalUnits > 0 ? Math.round(batchExpensesTotal / totalUnits) : 0;
+
+    // Per-item true landed cost: overhead distributed proportionally by item buying price.
+    // If no weighted cost base, falls back to equal distribution.
+    // TLC is ALWAYS STRICTLY GREATER than buyingPrice (minimum overhead: 1 RWF).
+    const computeItemTrueCost = (item) => {
+      const cost = Number(item.buyingPrice || 0);
+      const initial = Number(item.initialStock || item.initialQuantity || item.quantity || 0);
+      let overheadForItem = 0;
+      if (batchExpensesTotal > 0 && totalWeightedCostUnits > 0 && initial > 0) {
+        // Proportional: items with higher buying prices absorb more overhead
+        const itemWeight = (cost * initial) / totalWeightedCostUnits;
+        overheadForItem = (batchExpensesTotal * itemWeight) / initial;
+      } else if (batchExpensesTotal > 0 && totalUnits > 0 && initial > 0) {
+        // Fallback: equal distribution
+        overheadForItem = batchExpensesTotal / totalUnits;
+      }
+      // Guarantee TLC is STRICTLY GREATER than buying price (minimum overhead = 1 RWF)
+      overheadForItem = Math.max(1, Math.ceil(overheadForItem));
+      return cost + overheadForItem;
+    };
+
+    // Aggregate overhead display (average overhead per unit)
+    const overheadPerUnit = totalUnits > 0 ? Math.max(1, Math.round(batchExpensesTotal / totalUnits)) : 1;
     const safetyFloorPrice = totalUnits > 0 ? Math.round(totalBatchInvestment / totalUnits) : 0;
 
-    // Actual revenue collected from POS sales of these items
+    // Actual revenue: only count collected money (exclude uncollected debt)
     let actualCollectedSales = 0;
     if (this.salesList && this.salesList.length > 0) {
       const batchItemIds = new Set(batchItems.map(i => i.id));
       this.salesList.forEach(sale => {
+        const isDebt = sale.isDebt === true;
+        const saleTotal = Number(sale.totalAmount || sale.total || 0);
+        const collectedAmount = isDebt
+          ? Number(sale.debtDetails?.collectedAmount || sale.debtDetails?.amountPaid || 0)
+          : saleTotal;
+
+        if (collectedAmount <= 0) return;
+        const collectionRatio = saleTotal > 0 ? Math.min(1, collectedAmount / saleTotal) : (isDebt ? 0 : 1);
+
         (sale.items || []).forEach(si => {
           if (batchItemIds.has(si.id) || batchItemIds.has(si.stockId)) {
-            actualCollectedSales += Number(si.subtotal || (si.price * (si.quantity || 1)) || 0);
+            const lineValue = Number(si.subtotal || (si.price * (si.quantity || 1)) || 0);
+            actualCollectedSales += lineValue * collectionRatio;
           }
         });
       });
     }
 
-    // If POS sales not yet linked, use pro-rata estimated retail of sold units
-    const realizedSalesRevenue = actualCollectedSales > 0 ? actualCollectedSales : (totalUnits > 0 ? (unitsSold * (estimatedRetailRealization / totalUnits)) : 0);
-    const allocatedSoldCost = totalUnits > 0 ? (unitsSold * (totalBatchInvestment / totalUnits)) : 0;
+    const realizedSalesRevenue = actualCollectedSales > 0
+      ? actualCollectedSales
+      : (totalUnits > 0 ? (unitsSold * (estimatedRetailRealization / totalUnits)) : 0);
+
+    // Net realized profit uses per-item true cost for sold items
+    let allocatedSoldCost = 0;
+    batchItems.forEach(item => {
+      const initial = Number(item.initialStock || item.initialQuantity || item.quantity || 0);
+      const current = Number(item.quantity || 0);
+      const itemSold = Math.max(0, initial - current);
+      if (itemSold > 0) {
+        allocatedSoldCost += itemSold * computeItemTrueCost(item);
+      }
+    });
     const netRealizedProfit = Math.round(realizedSalesRevenue - allocatedSoldCost);
-    const unsoldStockValuation = totalUnits > 0 ? (remainingUnits * (estimatedRetailRealization / totalUnits)) : 0;
+
+    const avgRetailPerUnit = totalUnits > 0 ? (estimatedRetailRealization / totalUnits) : 0;
+    const unsoldStockValuation = remainingUnits * avgRetailPerUnit;
 
     const projectedRetailProfit = Math.max(0, estimatedRetailRealization - totalBatchInvestment);
-    const projectedRetailMargin = estimatedRetailRealization > 0 ? ((projectedRetailProfit / estimatedRetailRealization) * 100) : 0;
-    
-    const projectedWholesaleProfit = Math.max(0, estimatedWholesaleRealization - totalBatchInvestment);
-    const minGuaranteedProfit = projectedWholesaleProfit > 0 ? Math.min(projectedRetailProfit, projectedWholesaleProfit) : projectedRetailProfit;
+    const projectedRetailMargin = estimatedRetailRealization > 0
+      ? ((projectedRetailProfit / estimatedRetailRealization) * 100)
+      : 0;
 
-    // Average retail unit price & breakeven calculation
+    const projectedWholesaleProfit = Math.max(0, estimatedWholesaleRealization - totalBatchInvestment);
+    const minGuaranteedProfit = projectedWholesaleProfit > 0
+      ? Math.min(projectedRetailProfit, projectedWholesaleProfit)
+      : projectedRetailProfit;
+
     const avgRetailPrice = totalUnits > 0 ? (estimatedRetailRealization / totalUnits) : 0;
     const breakevenUnits = avgRetailPrice > 0 ? Math.ceil(totalBatchInvestment / avgRetailPrice) : 0;
     const percentSold = totalUnits > 0 ? Math.round((unitsSold / totalUnits) * 100) : 0;
 
     const isRw = window.III_I18n?.currentLang === 'rw';
-    let healthStatus = isRw 
+    let healthStatus = isRw
       ? `Inyungu: Ntabwo iri munsi ya +${window.III_State?.formatMoney(minGuaranteedProfit)}`
       : `Profit: Not less than +${window.III_State?.formatMoney(minGuaranteedProfit)}`;
     let healthColor = 'text-emerald-400 bg-emerald-500/20 border-emerald-500/30';
@@ -749,7 +800,8 @@ class IIIStock {
       breakevenUnits,
       percentSold,
       healthStatus,
-      healthColor
+      healthColor,
+      computeItemTrueCost  // expose for Deep Analysis rendering
     };
   }
 
@@ -969,7 +1021,8 @@ class IIIStock {
     const totalExp = this.batchStagedExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
     const totalStagedUnits = this.batchStagedItems.reduce((sum, i) => sum + Number(i.quantity || 0), 0);
     const allUnits = Math.max(1, totalStagedUnits + (cost > 0 ? qty : 0));
-    const overheadPerUnit = totalExp > 0 ? Math.round(totalExp / allUnits) : 0;
+    const rawOverhead = totalExp > 0 ? Math.round(totalExp / allUnits) : 0;
+    const overheadPerUnit = Math.max(1, rawOverhead);
     const trueCost = cost + overheadPerUnit;
 
     const recRetail = Math.round(trueCost * 1.5);
@@ -1007,10 +1060,14 @@ class IIIStock {
     if (rtMarginBadge) rtMarginBadge.textContent = `${rtMargin >= 0 ? '+' : ''}${rtMargin}%`;
 
     if (warningBox) {
-      if ((retail > 0 && retail < trueCost) || (wholesale > 0 && wholesale < trueCost)) {
-        const loss = trueCost - Math.min(retail > 0 ? retail : trueCost, wholesale > 0 ? wholesale : trueCost);
+      const lowestSetPrice = Math.min(
+        retail > 0 ? retail : Infinity,
+        wholesale > 0 ? wholesale : Infinity
+      );
+      if (lowestSetPrice < Infinity && lowestSetPrice <= trueCost) {
+        const loss = trueCost - lowestSetPrice;
         warningBox.classList.remove('hidden');
-        warningBox.innerHTML = `⚠️ Danger of Loss: Set price is below true landed cost (${state.formatMoney(trueCost)}) by ${state.formatMoney(loss)} / unit!`;
+        warningBox.innerHTML = `⚠️ Danger of Loss: Price is at or below true landed cost (${state.formatMoney(trueCost)}) by ${state.formatMoney(loss)} / unit!`;
       } else {
         warningBox.classList.add('hidden');
       }
@@ -1122,6 +1179,10 @@ class IIIStock {
       window.III_State.showToast('Please provide valid Cost and Retail prices in RWF', 'warning');
       return;
     }
+    if (minRetailPrice <= buyingPrice) {
+      window.III_State.showToast('Retail price must be ABOVE the buying price to ensure profit', 'warning');
+      return;
+    }
 
     // Pack images
     const validImages = this.batchUploadedImages.filter(img => img && img.length > 0);
@@ -1195,10 +1256,10 @@ class IIIStock {
     this.batchSelectedCategory = item.category || 'Jackets';
     document.querySelectorAll('.batch-cat-btn').forEach(b => {
       if (b.dataset.category === item.category) {
-        b.classList.add('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
-        b.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
+        b.classList.add('active-category-chip');
+        b.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-400', 'border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
       } else {
-        b.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+        b.classList.remove('active-category-chip', 'border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
         b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
       }
     });
@@ -1209,10 +1270,10 @@ class IIIStock {
 
     document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
       if (item.sizeLetter && b.dataset.size === item.sizeLetter) {
-        b.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
-        b.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
+        b.classList.add('active-size-chip');
+        b.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
       } else {
-        b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
         b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
       }
     });
@@ -1221,11 +1282,11 @@ class IIIStock {
     let matchedNum = false;
     document.querySelectorAll('.batch-size-num-btn').forEach(b => {
       if (item.sizeNumeric && b.dataset.size === item.sizeNumeric) {
-        b.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
-        b.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
+        b.classList.add('active-size-chip');
+        b.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
         matchedNum = true;
       } else {
-        b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+        b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
         b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
       }
     });
@@ -1310,31 +1371,31 @@ class IIIStock {
 
     // Reset categories
     document.querySelectorAll('.batch-cat-btn').forEach(b => {
-      b.classList.remove('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+      b.classList.remove('active-category-chip', 'border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
       b.classList.add('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
     });
     const firstCat = document.querySelector('.batch-cat-btn[data-category="Jackets"]');
     if (firstCat) {
-      firstCat.classList.add('border-blue-500', 'bg-blue-600/20', 'text-blue-300', 'font-bold');
+      firstCat.classList.add('active-category-chip');
       firstCat.classList.remove('border-slate-800', 'bg-slate-900/60', 'text-slate-400');
     }
     this.batchSelectedCategory = 'Jackets';
 
     // Reset letter size
     document.querySelectorAll('.batch-size-letter-btn').forEach(b => {
-      b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+      b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
       b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
     });
     const defaultLetter = document.querySelector('.batch-size-letter-btn[data-size="M"]');
     if (defaultLetter) {
-      defaultLetter.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+      defaultLetter.classList.add('active-size-chip');
       defaultLetter.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
     }
     this.batchSelectedLetterSize = 'M';
 
     // Reset numeric size
     document.querySelectorAll('.batch-size-num-btn').forEach(b => {
-      b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
+      b.classList.remove('active-size-chip', 'bg-blue-600', 'text-white', 'border-blue-600', 'font-bold');
       b.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
     });
     this.batchSelectedNumericSize = '';
@@ -1594,60 +1655,71 @@ class IIIStock {
     if (breakevenUnitsEl) breakevenUnitsEl.textContent = `${fin.breakevenUnits} of ${fin.totalUnits} units needed`;
     if (floorPriceEl) floorPriceEl.textContent = `${state.formatMoney(fin.safetyFloorPrice)} / unit`;
 
-    // Render Itemized Garments Table with Loss-Prevention Indicators
+    // Render Itemized Garments Table with Per-Item True Costs & Profit Matches
     const itemsContainer = document.getElementById('batch-detail-items-list');
     if (itemsContainer) {
       if (fin.batchItems.length === 0) {
         itemsContainer.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">No apparel items linked to this consignment batch lot yet.</div>`;
       } else {
-        itemsContainer.innerHTML = fin.batchItems.map(item => {
-          const itemCost = Number(item.buyingPrice || 0);
+        itemsContainer.innerHTML = fin.batchItems.map((item) => {
+          const itemTrueCost = fin.computeItemTrueCost(item);
+          const itemBuying = Number(item.buyingPrice || 0);
           const itemRetail = Number(item.minRetailPrice || 0);
-          const itemTrueCost = itemCost + fin.overheadPerUnit;
-          const itemNetProfit = itemRetail - itemTrueCost;
-          const isProfitable = itemNetProfit > 0;
+          const itemWholesale = Number(item.minWholesalePrice || 0);
+          const itemOverhead = itemTrueCost - itemBuying;
+          const profitRetail = itemRetail - itemTrueCost;
+          const profitWs = itemWholesale > 0 ? (itemWholesale - itemTrueCost) : null;
+          const isProfitableRetail = profitRetail > 0;
           const initUnits = Number(item.initialStock || item.quantity || 0);
           const soldUnits = Math.max(0, initUnits - Number(item.quantity || 0));
+          const profitMarginPct = itemRetail > 0 ? Math.round((profitRetail / itemRetail) * 100) : 0;
 
           return `
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800/80 text-xs hover:border-slate-700 transition">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-slate-950 overflow-hidden flex items-center justify-center border border-slate-800 shrink-0">
-                  ${item.image ? `<img src="${item.image}" class="w-full h-full object-cover">` : `<span class="text-amber-400 font-bold">${item.name.charAt(0)}</span>`}
-                </div>
-                <div>
-                  <div class="font-bold text-slate-100 flex items-center gap-1.5">
-                    <span>${item.name}</span>
-                    <span class="text-[10px] text-amber-400 font-normal">(${item.brand})</span>
+            <div class="flex flex-col gap-1.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800/80 text-xs hover:border-blue-800/50 transition">
+              <!-- Header row: Item identity + profit badge -->
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-slate-950 overflow-hidden flex items-center justify-center border border-slate-800 shrink-0">
+                    ${item.image ? `<img src="${item.image}" class="w-full h-full object-cover">` : `<span class="text-amber-400 font-bold text-sm">${item.name.charAt(0)}</span>`}
                   </div>
-                  <div class="text-[10px] text-slate-400">
-                    ${item.category} &bull; ${item.sizeLetter || ''} ${item.sizeNumeric ? '(' + item.sizeNumeric + ')' : ''} &bull; ${item.colorName || ''}
+                  <div>
+                    <div class="font-bold text-slate-100 flex items-center gap-1.5">
+                      <span>${item.name}</span>
+                      <span class="text-[10px] text-amber-400 font-normal">(${item.brand})</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">
+                      ${item.category} &bull; ${item.sizeLetter || ''} ${item.sizeNumeric ? '(' + item.sizeNumeric + ')' : ''} &bull; ${item.colorName || ''}
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              <div class="flex items-center gap-4 text-right">
-                <div>
-                  <div class="text-[10px] text-slate-400">Stock / Sold</div>
-                  <div class="font-bold text-slate-200">${item.quantity} left <span class="text-slate-400 font-normal">(${soldUnits} sold)</span></div>
-                </div>
-                <div>
-                  <div class="text-[10px] text-slate-400">True Cost / Retail</div>
-                  <div class="font-mono text-slate-300 text-[11px]">${state.formatMoney(itemTrueCost)} &rarr; <strong class="text-emerald-400">${state.formatMoney(itemRetail)}</strong></div>
-                </div>
-                <div class="min-w-[80px]">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    isProfitable ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                <div class="flex items-center gap-3 text-right">
+                  <div>
+                    <div class="text-[10px] text-slate-500">Stock / Sold</div>
+                    <div class="font-bold text-slate-200">${item.quantity} left <span class="text-slate-400 font-normal">(${soldUnits} sold)</span></div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                    isProfitableRetail ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                   }">
-                    ${isProfitable ? `+${state.formatMoney(itemNetProfit)}` : '⚠️ Below Cost'}
+                    ${isProfitableRetail ? `+${state.formatMoney(profitRetail)} (${profitMarginPct}%)` : '&#9888; Below Cost'}
                   </span>
                 </div>
+              </div>
+              <!-- Per-item True Cost breakdown row -->
+              <div class="flex items-center flex-wrap gap-x-3 gap-y-1 pt-1.5 border-t border-slate-800/60 mt-0.5">
+                <span class="text-[10px] text-slate-500">Cost: <span class="text-slate-300 font-mono font-semibold">${state.formatMoney(itemBuying)}</span></span>
+                <span class="text-[10px] text-slate-500">+ Overhead: <span class="text-amber-400 font-mono font-semibold">+${state.formatMoney(itemOverhead)}</span></span>
+                <span class="text-slate-600">&#8594;</span>
+                <span class="text-[10px] font-bold text-blue-300 font-mono">True Cost: ${state.formatMoney(itemTrueCost)}</span>
+                <span class="text-slate-600 ml-1">|</span>
+                <span class="text-[10px] text-slate-500">Retail: <span class="text-emerald-400 font-mono font-semibold">${state.formatMoney(itemRetail)}</span></span>
+                ${profitWs !== null ? `<span class="text-[10px] text-slate-500">WS: <span class="text-blue-300 font-mono">${state.formatMoney(itemWholesale)}</span> ${profitWs > 0 ? `<span class="text-emerald-400">(+${state.formatMoney(profitWs)})</span>` : `<span class="text-rose-400">(&#8595;cost)</span>`}</span>` : ''}
               </div>
             </div>
           `;
         }).join('');
       }
     }
+
 
     modal.classList.remove('modal-hidden');
     window.III_App?.pushModalHistory('batch-detail-modal');
