@@ -423,17 +423,23 @@ class IIIDatabase {
       console.warn('Initial server sync pull skipped (offline mode):', err.message);
     }
 
-    // Periodic pull every 12 seconds for real-time collaboration across devices
+    // High-frequency periodic pull every 3 seconds for instant real-time collaboration across all devices
     if (!this._syncInterval) {
       this._syncInterval = setInterval(() => {
         this.pullFromServer().catch(() => {});
-      }, 12000);
+      }, 3000);
     }
 
-    // Auto-sync when device comes back online
+    // Auto-sync when tab gains focus or comes back online
     window.addEventListener('online', () => {
       this.pushToServer();
       this.pullFromServer();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.pullFromServer().catch(() => {});
+      }
     });
   }
 
@@ -441,7 +447,7 @@ class IIIDatabase {
     if (this._syncTimer) clearTimeout(this._syncTimer);
     this._syncTimer = setTimeout(() => {
       this.pushToServer().catch(e => console.warn('Background sync push warning:', e));
-    }, 600);
+    }, 400);
   }
 
   async pushToServer() {
@@ -480,7 +486,6 @@ class IIIDatabase {
         return;
       }
 
-      const serverData = json.data.data;
       const serverTimestamp = json.data.serverTimestamp || json.serverTime || 0;
 
       // Check if server is newer or local is empty
@@ -495,15 +500,36 @@ class IIIDatabase {
         this.lastServerTimestamp = serverTimestamp;
         this._isSyncing = false;
 
-        // Notify app to re-render with the latest cross-device state
+        // Notify app components to re-render with the latest cross-device state
         if (window.III_State) {
           window.III_State.emit('refreshAll');
           window.III_State.emit('stockUpdated');
+          window.III_State.emit('saleCompleted');
+          window.III_State.emit('expensesUpdated');
         }
       }
     } catch (e) {
       this._isSyncing = false;
     }
+  }
+
+  // Calculate True Landed Cost for an item incorporating batch expenses
+  calculateTrueLandedCost(item, batch = null) {
+    if (!item) return 0;
+    const baseBuyingPrice = Number(item.buyingPrice) || 0;
+    
+    if (batch && Array.isArray(batch.expenses) && batch.expenses.length > 0) {
+      const totalBatchExpenses = batch.expenses.reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
+      const totalUnits = Number(batch.totalUnits) || (Array.isArray(batch.garments) ? batch.garments.reduce((sum, g) => sum + (Number(g.quantity) || 1), 0) : 1);
+      const overheadShare = totalUnits > 0 ? (totalBatchExpenses / totalUnits) : 0;
+      return Math.round(baseBuyingPrice + overheadShare);
+    }
+
+    if (item.overheadPerUnit) {
+      return Math.round(baseBuyingPrice + Number(item.overheadPerUnit));
+    }
+
+    return baseBuyingPrice;
   }
 
   // =========================================================================
@@ -564,6 +590,224 @@ class IIIDatabase {
     }
 
     return true;
+  }
+
+  async resetToCleanStore(preserveCredentials = true) {
+    let settings = null;
+    if (preserveCredentials) {
+      settings = await this.getSettings();
+    }
+
+    await this.clear('batches');
+    await this.clear('stock');
+    await this.clear('sales');
+    await this.clear('expenses');
+    await this.clear('audit');
+    await this.clear('sync_queue');
+
+    if (settings) {
+      await this.saveSettings(settings);
+    } else {
+      await this.clear('settings');
+    }
+
+    await this.pushToServer();
+    
+    if (window.III_State) {
+      window.III_State.emit('refreshAll');
+      window.III_State.emit('stockUpdated');
+    }
+  }
+
+  // =========================================================================
+  // MULTI-SHOP MANAGEMENT
+  // =========================================================================
+  async getShops() {
+    try {
+      const stored = localStorage.getItem('iii_shops_registry');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {}
+
+    const defaultShops = [
+      { id: 'shop_kigali_cbd', name: 'Main Flagship Boutique (Kigali CBD)', code: 'CBD-01', address: 'KN 4 Ave, Kigali Heights / CBD', managerName: 'Arlette Mugabo', managerPhone: '+250 788 123 456', capacity: 1500, status: 'active', currency: 'RWF' },
+      { id: 'shop_utc_mall', name: 'Downtown Luxury Outlet (UTC Mall)', code: 'UTC-02', address: 'KN 2 St, UTC Commercial Complex', managerName: 'Jean-Luc Habimana', managerPhone: '+250 788 234 567', capacity: 800, status: 'active', currency: 'RWF' },
+      { id: 'shop_kimironko', name: 'Kimironko Annex (Market District)', code: 'KMR-03', address: 'KG 11 Ave, Near Kimironko Market', managerName: 'Sifa Uwamahoro', managerPhone: '+250 788 345 678', capacity: 1200, status: 'active', currency: 'RWF' },
+      { id: 'shop_remera', name: 'Remera Flagship Atelier', code: 'REM-04', address: 'KG 17 Ave, Kisimenti / Remera', managerName: 'Claude Nshimiyimana', managerPhone: '+250 788 456 789', capacity: 600, status: 'maintenance', currency: 'RWF' }
+    ];
+
+    try {
+      localStorage.setItem('iii_shops_registry', JSON.stringify(defaultShops));
+    } catch (e) {}
+
+    return defaultShops;
+  }
+
+  async saveShop(shop) {
+    const shops = await this.getShops();
+    const idx = shops.findIndex(s => s.id === shop.id);
+    if (idx >= 0) {
+      shops[idx] = { ...shops[idx], ...shop, updatedAt: new Date().toISOString() };
+    } else {
+      shop.id = shop.id || 'shop_' + Date.now();
+      shop.createdAt = new Date().toISOString();
+      shops.push(shop);
+    }
+    localStorage.setItem('iii_shops_registry', JSON.stringify(shops));
+    if (window.III_State) window.III_State.emit('shopsUpdated', shops);
+    return shop;
+  }
+
+  async deleteShop(shopId) {
+    const shops = await this.getShops();
+    const filtered = shops.filter(s => s.id !== shopId);
+    localStorage.setItem('iii_shops_registry', JSON.stringify(filtered));
+    if (window.III_State) window.III_State.emit('shopsUpdated', filtered);
+    return true;
+  }
+
+  // =========================================================================
+  // CHECKPOINT SNAPSHOTS & DISASTER ROLLBACK
+  // =========================================================================
+  async saveCheckpoint(name = 'Manual Snapshot', reason = 'User triggered checkpoint') {
+    const settings = await this.getSettings();
+    const batches = await this.getAll('batches');
+    const stock = await this.getAll('stock');
+    const sales = await this.getAll('sales');
+    const expenses = await this.getAll('expenses');
+    const audit = await this.getAll('audit');
+
+    const checkpoint = {
+      id: 'chk_' + Date.now(),
+      name,
+      reason,
+      timestamp: Date.now(),
+      dateFormatted: new Date().toLocaleString(),
+      counts: {
+        stock: stock.length,
+        sales: sales.length,
+        batches: batches.length,
+        expenses: expenses.length,
+        audit: audit.length
+      },
+      data: {
+        settings,
+        batches,
+        stock,
+        sales,
+        expenses,
+        audit
+      }
+    };
+
+    let checkpoints = [];
+    try {
+      checkpoints = JSON.parse(localStorage.getItem('iii_system_checkpoints') || '[]');
+    } catch (e) {}
+
+    checkpoints.unshift(checkpoint);
+    if (checkpoints.length > 15) checkpoints = checkpoints.slice(0, 15);
+
+    try {
+      localStorage.setItem('iii_system_checkpoints', JSON.stringify(checkpoints));
+    } catch (e) {
+      console.warn('LocalStorage quota reached for checkpoints, trimming older entries');
+      checkpoints = checkpoints.slice(0, 5);
+      localStorage.setItem('iii_system_checkpoints', JSON.stringify(checkpoints));
+    }
+
+    return checkpoint;
+  }
+
+  async getAllCheckpoints() {
+    try {
+      const stored = localStorage.getItem('iii_system_checkpoints');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {}
+    return [];
+  }
+
+  async restoreCheckpoint(checkpointId) {
+    const checkpoints = await this.getAllCheckpoints();
+    const target = checkpoints.find(c => c.id === checkpointId);
+    if (!target || !target.data) throw new Error('Checkpoint not found: ' + checkpointId);
+
+    // Take an emergency auto-snapshot before restoring
+    await this.saveCheckpoint('Pre-Restore Auto Snapshot', 'Created automatically prior to rolling back to checkpoint: ' + target.name);
+
+    await this.importAll({ data: target.data });
+    if (target.data.settings && window.III_State) {
+      window.III_State.storeConfig = target.data.settings;
+    }
+
+    if (window.III_State) {
+      window.III_State.emit('refreshAll');
+      window.III_State.emit('stockUpdated');
+      window.III_State.emit('saleCompleted');
+      window.III_State.emit('expensesUpdated');
+    }
+
+    return target;
+  }
+
+  async deleteCheckpoint(checkpointId) {
+    let checkpoints = await this.getAllCheckpoints();
+    checkpoints = checkpoints.filter(c => c.id !== checkpointId);
+    localStorage.setItem('iii_system_checkpoints', JSON.stringify(checkpoints));
+    return true;
+  }
+
+  // =========================================================================
+  // PIN AUDIT LOGGING
+  // =========================================================================
+  async logPinAudit(operatorName, role, action, shopId = 'Global', status = 'GRANTED', details = '') {
+    const entry = {
+      id: 'pin_audit_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+      timestamp: Date.now(),
+      dateFormatted: new Date().toLocaleString(),
+      operatorName: operatorName || 'Unknown Operator',
+      role: role || 'Staff',
+      action: action || 'PIN Verification',
+      shopId: shopId || 'Main Boutique',
+      status: status || 'GRANTED',
+      details: details || '',
+      ipContext: 'Local PWA Client'
+    };
+
+    let pinAudits = [];
+    try {
+      pinAudits = JSON.parse(localStorage.getItem('iii_pin_audit_logs') || '[]');
+    } catch (e) {}
+
+    pinAudits.unshift(entry);
+    if (pinAudits.length > 250) pinAudits = pinAudits.slice(0, 250);
+
+    try {
+      localStorage.setItem('iii_pin_audit_logs', JSON.stringify(pinAudits));
+    } catch (e) {}
+
+    // Also persist into IndexedDB audit store
+    try {
+      await this.put('audit', {
+        id: entry.id,
+        timestamp: entry.timestamp,
+        user: entry.operatorName,
+        action: `[PIN ${status}] ${action}: ${details}`,
+        details: entry
+      });
+    } catch (e) {}
+
+    return entry;
+  }
+
+  async getPinAudits(limit = 100) {
+    try {
+      const stored = localStorage.getItem('iii_pin_audit_logs');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return parsed.slice(0, limit);
+      }
+    } catch (e) {}
+    return [];
   }
 
   async resetAll() {

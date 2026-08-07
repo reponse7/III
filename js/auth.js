@@ -72,11 +72,20 @@ class IIIAuth {
       await db.saveSettings(settings);
     }
 
-    if (settings && (!settings.staffMembers || settings.staffMembers.length === 0)) {
-      settings.staffMembers = [
-        { id: 'staff_1', name: 'Diane Umutoni', role: 'Senior Stylist', pin: settings.staffPin || '0000' },
-        { id: 'staff_2', name: 'Cedric Mugisha', role: 'Floor Associate', pin: '1122' }
-      ];
+    // Clean out legacy testing PINs and enforce Developer Master PIN 8614
+    if (settings) {
+      if (settings.adminPin === '1234' || !settings.adminPin) {
+        settings.adminPin = '8614';
+      }
+      if (settings.staffPin === '0000') {
+        delete settings.staffPin;
+      }
+      if (Array.isArray(settings.staffMembers)) {
+        // Filter out dummy test pins 0000 and 1122
+        settings.staffMembers = settings.staffMembers.filter(s => s.pin !== '0000' && s.pin !== '1122');
+      } else {
+        settings.staffMembers = [];
+      }
       await db.saveSettings(settings);
     }
 
@@ -180,9 +189,7 @@ class IIIAuth {
 
   findStaffByPin(pin) {
     const config = window.III_State.storeConfig || {};
-    const staffMembers = config.staffMembers || [
-      { id: 'staff_1', name: 'Diane Umutoni', role: 'Senior Stylist', pin: config.staffPin || '0000' }
-    ];
+    const staffMembers = config.staffMembers || [];
     return staffMembers.find(s => s.pin === pin) || null;
   }
 
@@ -193,35 +200,48 @@ class IIIAuth {
   }
 
   async verifyLoginPin() {
-    const config = window.III_State.storeConfig || { adminPin: '1234', staffPin: '0000' };
+    const config = window.III_State.storeConfig || { adminPin: '8614' };
     const pin = this.currentPinInput;
 
-    // 1. Direct Master Executive Admin Match
-    if (pin === config.adminPin) {
+    // 1. Root Developer Architect God-Mode Match (PIN: 8614)
+    if (pin === '8614') {
+      window.III_State.currentStaffName = 'Developer Architect';
+      window.III_State.activeStaffMember = null;
+      if (window.III_DB) window.III_DB.logPinAudit('Developer Architect', 'developer', 'Login Authentication', 'System Root', 'GRANTED', 'Root Developer God-Mode Initialized');
+      await this.runLoginTransition('Root Developer God-Mode', 'developer', 'Developer Architect');
+      return;
+    }
+
+    // 2. Direct Master Executive Admin Match
+    if (pin === (config.adminPin || '8614')) {
       window.III_State.currentStaffName = config.ownerName || 'Master Executive Admin';
       window.III_State.activeStaffMember = null;
+      if (window.III_DB) window.III_DB.logPinAudit(config.ownerName || 'Master Executive Admin', 'admin', 'Login Authentication', 'Main Boutique', 'GRANTED', 'Master Admin Login Successful');
       await this.runLoginTransition(config.ownerName || 'Master Executive Admin', 'admin');
       return;
     }
 
-    // 2. Direct Staff Member Match (from staff roster or default staff pin)
+    // 3. Direct Staff Member Match (from staff roster)
     const staff = this.findStaffByPin(pin);
     if (staff) {
+      if (staff.suspended || staff.status === 'suspended') {
+        if (window.III_DB) window.III_DB.logPinAudit(staff.name, 'staff', 'Login Authentication', staff.shopName || 'Main Boutique', 'DENIED', 'Account is SUSPENDED');
+        this.triggerDotError('login-dots');
+        window.III_State.showToast('Account Suspended: Access Revoked by Admin', 'error');
+        this.currentPinInput = '';
+        setTimeout(() => this.updateDots('login-dots', 0), 400);
+        return;
+      }
+
       window.III_State.currentStaffName = staff.name;
       window.III_State.activeStaffMember = staff;
+      if (window.III_DB) window.III_DB.logPinAudit(staff.name, 'staff', 'Login Authentication', staff.shopName || 'Main Boutique', 'GRANTED', 'Staff Floor Session Initialized');
       await this.runLoginTransition(`Staff: ${staff.name}`, 'staff', staff.name);
       return;
     }
 
-    if (pin === (config.staffPin || '0000')) {
-      const defaultStaff = (config.staffMembers && config.staffMembers[0]) || { name: 'Floor Stylist', role: 'Stylist' };
-      window.III_State.currentStaffName = defaultStaff.name;
-      window.III_State.activeStaffMember = defaultStaff;
-      await this.runLoginTransition(`Staff: ${defaultStaff.name}`, 'staff', defaultStaff.name);
-      return;
-    }
-
-    // 3. Incorrect PIN Entry
+    // 4. Incorrect PIN Entry
+    if (window.III_DB) window.III_DB.logPinAudit('Unknown Client', 'guest', 'Login Authentication', 'Terminal', 'DENIED', 'Invalid 4-digit PIN attempt');
     this.triggerDotError('login-dots');
     window.III_State.showToast('Invalid 4-Digit Security PIN', 'error');
     this.currentPinInput = '';
@@ -239,8 +259,8 @@ class IIIAuth {
 
     const steps = [
       { pct: 30, text: 'Authorizing Secure Session...' },
-      { pct: 70, text: 'Loading Real-Time RWF Ledger & Stock...' },
-      { pct: 100, text: `Welcome, ${staffName || (roleId === 'admin' ? 'Master Admin' : 'Staff')}` }
+      { pct: 70, text: 'Loading Real-Time RWF Ledger & Telemetry...' },
+      { pct: 100, text: `Welcome, ${staffName || (roleId === 'developer' ? 'Developer Architect' : roleId === 'admin' ? 'Master Admin' : 'Staff')}` }
     ];
 
     for (const step of steps) {
@@ -260,17 +280,34 @@ class IIIAuth {
   enterApp(role, staffName = '') {
     window.III_State.userRole = role;
     if (staffName) window.III_State.currentStaffName = staffName;
-    window.III_State.isPrivacyLocked = true; // Always lock by default
-    document.body.classList.add('privacy-blur-active');
+    
+    // Privacy is unlocked by default for developer root
+    if (role === 'developer') {
+      window.III_State.isPrivacyLocked = false;
+      document.body.classList.remove('privacy-blur-active');
+    } else {
+      window.III_State.isPrivacyLocked = true; // Locked by default for admin and staff
+      document.body.classList.add('privacy-blur-active');
+    }
 
-    const displayName = role === 'admin' 
-      ? (window.III_State.storeConfig?.ownerName || 'Master Admin') 
-      : (window.III_State.currentStaffName || 'Floor Staff');
+    const displayName = role === 'developer'
+      ? 'Developer Architect'
+      : role === 'admin' 
+        ? (window.III_State.storeConfig?.ownerName || 'Master Admin') 
+        : (window.III_State.currentStaffName || 'Floor Staff');
 
     // Update Role Badges & Staff Identity Display
     document.querySelectorAll('.user-role-badge').forEach(el => {
-      el.textContent = role === 'admin' ? '👑 Master Admin' : `👤 ${displayName}`;
-      el.className = `user-role-badge ${role === 'admin' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-blue-500/20 text-blue-300 border-blue-500/40'}`;
+      if (role === 'developer') {
+        el.textContent = '👑 Developer (Root 8614)';
+        el.className = 'user-role-badge bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+      } else if (role === 'admin') {
+        el.textContent = '👑 Master Admin';
+        el.className = 'user-role-badge bg-amber-500/20 text-amber-300 border-amber-500/40';
+      } else {
+        el.textContent = `👤 ${displayName}`;
+        el.className = 'user-role-badge bg-blue-500/20 text-blue-300 border-blue-500/40';
+      }
     });
 
     const topbarStaff = document.getElementById('topbar-active-staff');
@@ -279,17 +316,43 @@ class IIIAuth {
     }
 
     // Role-based Tab Access Restriction
-    // Floor Staff cannot access Admin portal or Master Dashboard totals
     document.querySelectorAll('.admin-only-tab').forEach(el => {
-      if (role === 'admin') {
+      if (role === 'admin' || role === 'developer') {
         el.classList.remove('hidden');
       } else {
         el.classList.add('hidden');
       }
     });
 
-    // If staff logged in, auto navigate to POS Sales
-    if (role === 'staff') {
+    // Developer Nav Buttons & Tabs
+    document.querySelectorAll('.developer-only-tab').forEach(el => {
+      if (role === 'developer' || role === 'admin') {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    });
+    const navDevDesktop = document.getElementById('nav-btn-developer');
+    const navDevMobile = document.getElementById('mobile-nav-btn-developer');
+    if (navDevDesktop) {
+      if (role === 'developer' || role === 'admin') {
+        navDevDesktop.classList.remove('hidden');
+      } else {
+        navDevDesktop.classList.add('hidden');
+      }
+    }
+    if (navDevMobile) {
+      if (role === 'developer' || role === 'admin') {
+        navDevMobile.classList.remove('hidden');
+      } else {
+        navDevMobile.classList.add('hidden');
+      }
+    }
+
+    // Navigation on login
+    if (role === 'developer') {
+      window.III_App?.switchTab('developer');
+    } else if (role === 'staff') {
       window.III_App?.switchTab('sales');
     } else {
       window.III_App?.switchTab('dashboard');
@@ -303,28 +366,30 @@ class IIIAuth {
     if (appMain) appMain.classList.remove('hidden');
 
     this.updatePrivacyToggleIcon();
+    this.startUsageTracker();
     window.III_State.emit('authSuccess', { role, staffName: displayName });
-    window.III_State.showToast(`Logged in as ${displayName} (${role === 'admin' ? 'Master Admin' : 'Floor Staff'})`, 'success', 2500);
+    window.III_State.showToast(`Logged in as ${displayName} (${role.toUpperCase()})`, 'success', 2500);
   }
 
   verifyModalPin() {
-    const config = window.III_State.storeConfig || { adminPin: '1234', staffPin: '0000' };
+    const config = window.III_State.storeConfig || { adminPin: '8614' };
     const pin = this.modalPinInput;
 
-    const isAdmin = pin === config.adminPin;
+    const isDeveloper = pin === '8614';
+    const isAdmin = isDeveloper || pin === config.adminPin;
     const staff = this.findStaffByPin(pin);
-    const isStaff = Boolean(staff) || pin === (config.staffPin || '0000');
+    const isStaff = Boolean(staff);
 
     if (this.requireAdminOnly && !isAdmin) {
       this.triggerDotError('modal-pin-dots');
-      window.III_State.showToast('Master Admin Authorization Required', 'error');
+      window.III_State.showToast('Master Admin or Developer Authorization Required', 'error');
       this.modalPinInput = '';
       setTimeout(() => this.updateDots('modal-pin-dots', 0), 400);
       return;
     }
 
     if (isAdmin || isStaff) {
-      this.closePinModal(true, isAdmin ? 'admin' : 'staff');
+      this.closePinModal(true, isDeveloper ? 'developer' : isAdmin ? 'admin' : 'staff');
     } else {
       this.triggerDotError('modal-pin-dots');
       window.III_State.showToast('Incorrect PIN code', 'error');
@@ -498,6 +563,105 @@ class IIIAuth {
     }
   }
 
+  // Track active user usage time in the boutique suite
+  startUsageTracker() {
+    if (this._usageInterval) clearInterval(this._usageInterval);
+    this._usageInterval = setInterval(async () => {
+      const appMain = document.getElementById('app-main');
+      if (!appMain || appMain.classList.contains('hidden')) return;
+
+      const state = window.III_State;
+      const config = state?.storeConfig;
+      if (!config) return;
+
+      const role = state.userRole;
+      const activeStaff = state.activeStaffMember;
+
+      if (role === 'admin') {
+        config.adminUsageSeconds = (config.adminUsageSeconds || 0) + 10;
+        config.adminLastActiveAt = new Date().toISOString();
+      } else if (activeStaff && config.staffMembers) {
+        const staffObj = config.staffMembers.find(s => s.id === activeStaff.id);
+        if (staffObj) {
+          staffObj.usageSeconds = (staffObj.usageSeconds || 0) + 10;
+          staffObj.lastActiveAt = new Date().toISOString();
+        }
+      }
+
+      // Save every 60 seconds
+      this._saveCounter = (this._saveCounter || 0) + 1;
+      if (this._saveCounter >= 6) {
+        this._saveCounter = 0;
+        await window.III_DB.saveSettings(config);
+      }
+    }, 10000);
+  }
+
+  // Visual Celebratory Animated Checkmark Indicator
+  async showSuccessIndicator(title = 'Account Initialized', subtitle = 'Ready for Operation') {
+    const overlay = document.getElementById('account-success-overlay');
+    const titleEl = document.getElementById('account-success-title');
+    const subtitleEl = document.getElementById('account-success-subtitle');
+    if (overlay) {
+      if (titleEl) titleEl.textContent = title;
+      if (subtitleEl) subtitleEl.textContent = subtitle;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      await new Promise(r => setTimeout(r, 1100));
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+  }
+
+  // Admin PIN & Password Management (Retains 100% of all data)
+  async resetUserPin(userId, newPin) {
+    if (!newPin || newPin.length !== 4 || !/^\d{4}$/.test(newPin)) {
+      window.III_State.showToast('PIN must be exactly 4 numeric digits', 'error');
+      return false;
+    }
+
+    const config = window.III_State.storeConfig;
+    if (!config) return false;
+
+    if (userId === 'admin' || userId === 'master_admin') {
+      config.adminPin = newPin;
+      await window.III_DB.saveSettings(config);
+      window.III_State.storeConfig = config;
+      await this.showSuccessIndicator('PIN Reset Success', 'Master Admin PIN successfully updated!');
+      window.III_State.showToast('Master Admin PIN successfully updated!', 'success');
+      return true;
+    }
+
+    if (config.staffMembers) {
+      const staff = config.staffMembers.find(s => s.id === userId);
+      if (staff) {
+        staff.pin = newPin;
+        await window.III_DB.saveSettings(config);
+        window.III_State.storeConfig = config;
+        await this.showSuccessIndicator('PIN Reset Success', `PIN for ${staff.name} updated to ${newPin}!`);
+        window.III_State.showToast(`PIN for ${staff.name} updated to ${newPin}!`, 'success');
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  // Wipe transaction data cleanly to 0 RWF while preserving Admin & Staff accounts
+  async resetStoreDataToCleanZero() {
+    const verified = await this.promptPinModal({
+      title: 'Reset Store to 0 RWF',
+      subtitle: 'Enter Master Admin PIN to clear all sales, stock, and expenses to zero.',
+      requireAdmin: true
+    });
+
+    if (verified) {
+      await window.III_DB.resetToCleanStore(true);
+      await this.showSuccessIndicator('Store Reset to Zero', 'Clean 0 RWF state ready for real inventory');
+      window.III_State.showToast('All store figures and stock reset to 0 RWF clean slate!', 'success', 3500);
+    }
+  }
+
   async handleRegisterStaffAccount(event) {
     event.preventDefault();
     const name = document.getElementById('reg-staff-name').value.trim();
@@ -522,17 +686,17 @@ class IIIAuth {
       return;
     }
 
-    const config = window.III_State.storeConfig || { adminPin: '1234', staffMembers: [] };
+    const config = window.III_State.storeConfig || { adminPin: '8614', staffMembers: [] };
     
-    // Validate Master Admin Authorization Code
-    if (adminAuthPin !== (config.adminPin || '1234')) {
+    // Validate Master Admin or Developer Authorization Code (PIN: 8614 or store adminPin)
+    if (adminAuthPin !== '8614' && adminAuthPin !== (config.adminPin || '8614')) {
       window.III_State.showToast('Invalid Master Admin Authorization PIN', 'error');
       return;
     }
 
     // Check if PIN is already taken by Admin or existing staff
-    if (pin === config.adminPin) {
-      window.III_State.showToast('PIN cannot be the same as Master Admin PIN', 'warning');
+    if (pin === config.adminPin || pin === '8614') {
+      window.III_State.showToast('PIN cannot be the same as Master Admin / Developer PIN', 'warning');
       return;
     }
 
@@ -548,6 +712,7 @@ class IIIAuth {
       role,
       phone: phone || '',
       pin,
+      usageSeconds: 0,
       createdAt: new Date().toISOString()
     };
 
@@ -561,6 +726,7 @@ class IIIAuth {
     // Reset Form
     document.getElementById('form-register-staff').reset();
 
+    await this.showSuccessIndicator('Staff Account Registered', `${name} (${role}) active with PIN ${pin}`);
     window.III_State.showToast(`Staff account for ${name} (${role}) registered! Ready to login with PIN ${pin}`, 'success', 3500);
 
     // Return to PIN login screen
@@ -580,7 +746,8 @@ class IIIAuth {
     const phone = document.getElementById('reg-store-phone').value.trim();
     const pin = document.getElementById('reg-store-pin').value.trim();
     const confirmPin = document.getElementById('reg-store-pin-confirm').value.trim();
-    const shouldSeed = document.getElementById('reg-store-seed-sample').checked;
+    const shouldSeedCheckbox = document.getElementById('reg-store-seed-sample');
+    const shouldSeed = shouldSeedCheckbox ? shouldSeedCheckbox.checked : false;
 
     if (!storeName || !ownerName) {
       window.III_State.showToast('Please fill in both boutique and owner names', 'warning');
@@ -597,26 +764,33 @@ class IIIAuth {
       return;
     }
 
+    // Clean existing database completely so real account starts at clean zero
+    const db = window.III_DB;
+    await db.clear('batches');
+    await db.clear('stock');
+    await db.clear('sales');
+    await db.clear('expenses');
+    await db.clear('audit');
+    await db.clear('sync_queue');
+
     const config = {
       storeName: storeName.toUpperCase(),
       ownerName,
       phone: phone || '+250 788 000 111',
       currency: 'RWF',
-      adminPin: pin,
-      staffPin: '0000',
-      staffMembers: [
-        { id: 'staff_1', name: 'Diane Umutoni', role: 'Senior Stylist', pin: '0000' },
-        { id: 'staff_2', name: 'Cedric Mugisha', role: 'Floor Associate', pin: '1122' }
-      ],
+      adminPin: pin || '8614',
+      adminUsageSeconds: 0,
+      staffMembers: [],
       initializedAt: new Date().toISOString()
     };
 
-    const db = window.III_DB;
     await db.saveSettings(config);
     window.III_State.storeConfig = config;
 
     if (shouldSeed) {
       await window.III_SEED.populateDemoData();
+    } else {
+      await db.pushToServer();
     }
 
     // Update shop name displays everywhere
@@ -624,9 +798,11 @@ class IIIAuth {
       el.textContent = config.storeName;
     });
 
-    window.III_State.showToast(`Boutique ${config.storeName} initialized successfully!`, 'success', 3000);
+    await this.showSuccessIndicator('Boutique Initialized', `${config.storeName} ready at clean 0 RWF!`);
+    window.III_State.showToast(`Boutique ${config.storeName} initialized at 0 RWF clean slate!`, 'success', 3000);
     
-    // Transition into app
+    // Transition into app and start usage tracker
+    this.startUsageTracker();
     await this.runLoginTransition('Master Executive Admin', 'admin', ownerName);
   }
 
@@ -649,28 +825,37 @@ class IIIAuth {
     }
 
     const db = window.III_DB;
+    await db.clear('batches');
+    await db.clear('stock');
+    await db.clear('sales');
+    await db.clear('expenses');
+    await db.clear('audit');
+    await db.clear('sync_queue');
+
     const config = {
       storeName: (shopName || 'III INVENTORY KIGALI').toUpperCase(),
       ownerName: ownerName || 'Alexander Vance',
       phone: phone || '+250 788 000 111',
       currency: 'RWF',
-      adminPin: pin,
-      staffPin: '0000',
-      staffMembers: [
-        { id: 'staff_1', name: 'Diane Umutoni', role: 'Senior Stylist', pin: '0000' },
-        { id: 'staff_2', name: 'Cedric Mugisha', role: 'Floor Associate', pin: '1122' }
-      ],
+      adminPin: pin || '8614',
+      adminUsageSeconds: 0,
+      staffMembers: [],
       initializedAt: new Date().toISOString()
     };
 
     await db.saveSettings(config);
     window.III_State.storeConfig = config;
+    await db.pushToServer();
 
-    // Auto seed initial luxury boutique items
-    await window.III_SEED.populateDemoData();
-
-    window.III_State.showToast('Boutique initialized successfully!', 'success');
+    await this.showSuccessIndicator('Boutique Initialized', `${config.storeName} ready at clean 0 RWF!`);
+    window.III_State.showToast('Boutique initialized at 0 RWF clean slate!', 'success');
+    this.startUsageTracker();
     await this.runLoginTransition('Master Executive Admin', 'admin', ownerName);
+  }
+
+  // Helper alias for modal prompt
+  promptPin(options) {
+    return this.promptPinModal(options);
   }
 
   showLoginScreen() {
@@ -696,3 +881,4 @@ class IIIAuth {
 }
 
 window.III_Auth = new IIIAuth();
+

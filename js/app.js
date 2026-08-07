@@ -43,6 +43,7 @@ class IIIApp {
     await window.III_Stock.init();
     await window.III_Expenses.init();
     await window.III_Admin.init();
+    if (window.III_Developer) await window.III_Developer.init();
 
     if (progressBar) progressBar.style.width = '100%';
     if (loadingStatus) loadingStatus.textContent = 'Haute Satorial Suite Ready!';
@@ -221,6 +222,7 @@ class IIIApp {
     if (tabId === 'stock') window.III_Stock.loadCatalog();
     if (tabId === 'expenses') window.III_Expenses.render();
     if (tabId === 'admin') window.III_Admin.render();
+    if (tabId === 'developer' && window.III_Developer) window.III_Developer.render();
 
     // Scroll smoothly to top
     window.scrollTo({ top: 0, behavior: 'smooth' });

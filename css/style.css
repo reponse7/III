@@ -241,7 +241,7 @@ html.light .luxury-bg-aura {
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Tactile Numerical Keypad (Ultra-Ergonomic, Large Touch Targets) */
+/* Tactile Numerical Keypad (Ultra-Ergonomic, Extra-Large Touch Targets) */
 .keypad-btn {
   background: var(--bg-card);
   border: 1.5px solid var(--border-card);
@@ -252,6 +252,10 @@ html.light .luxury-bg-aura {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 4.25rem;
+  font-size: 1.75rem;
+  font-weight: 900;
+  border-radius: 1.25rem;
 }
 
 .keypad-btn:hover {
@@ -263,13 +267,13 @@ html.light .luxury-bg-aura {
   transform: scale(0.92);
   background: rgba(59, 130, 246, 0.35);
   border-color: var(--cobalt-primary);
-  box-shadow: 0 0 16px rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
 }
 
 /* PIN Indicator Dots */
 .pin-dot {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 2.5px solid rgba(245, 158, 11, 0.5);
   background: transparent;
@@ -279,8 +283,8 @@ html.light .luxury-bg-aura {
 .pin-dot.filled {
   background: linear-gradient(135deg, #fbbf24, #d97706);
   border-color: #f59e0b;
-  transform: scale(1.25);
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
+  transform: scale(1.3);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.9);
 }
 
 .pin-dot.error {
@@ -1346,6 +1350,171 @@ html.light .batch-intelligence-card {
   box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.12) !important;
 }
 
+/* Deep Analysis Modal Light Mode Overrides */
+html[data-theme="light"] #deep-analysis-modal .glass-panel,
+html.light #deep-analysis-modal .glass-panel {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.2) !important;
+}
 
+html[data-theme="light"] #deep-analysis-modal .bg-slate-900,
+html[data-theme="light"] #deep-analysis-modal .bg-slate-950,
+html.light #deep-analysis-modal .bg-slate-900,
+html.light #deep-analysis-modal .bg-slate-950 {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
 
+html[data-theme="light"] #deep-analysis-breakdown-table tr:hover,
+html.light #deep-analysis-breakdown-table tr:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* ========================================================================= */
+/* LIGHT MODE: BATCH CREATION INTELLIGENCE BANNER & FINANCIAL SUMMARY CARDS */
+/* ========================================================================= */
+html[data-theme="light"] #batch-intelligence-banner,
+html.light #batch-intelligence-banner {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  border: 1.5px solid #38bdf8 !important;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15) !important;
+}
+
+html[data-theme="light"] #batch-intelligence-banner .text-blue-300,
+html.light #batch-intelligence-banner .text-blue-300 {
+  color: #0369a1 !important;
+}
+
+html[data-theme="light"] #batch-intelligence-banner p,
+html.light #batch-intelligence-banner p {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] #batch-realization-summary-container,
+html.light #batch-realization-summary-container {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] #batch-realization-summary-container .text-slate-300,
+html.light #batch-realization-summary-container .text-slate-300 {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+html[data-theme="light"] .batch-summary-subcard,
+html.light .batch-summary-subcard {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-theme="light"] .batch-summary-subcard .text-slate-400,
+html.light .batch-summary-subcard .text-slate-400 {
+  color: #475569 !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="light"] .batch-summary-subcard .text-slate-200,
+html.light .batch-summary-subcard .text-slate-200 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #view-developer .glass-panel,
+html.light #view-developer .glass-panel,
+body.light #view-developer .glass-panel {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] #view-developer .bg-slate-900,
+html[data-theme="light"] #view-developer .bg-slate-950,
+html.light #view-developer .bg-slate-900,
+html.light #view-developer .bg-slate-950,
+body.light #view-developer .bg-slate-900,
+body.light #view-developer .bg-slate-950 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #view-developer .text-slate-100,
+html[data-theme="light"] #view-developer .text-slate-200,
+html[data-theme="light"] #view-developer .text-slate-300,
+html.light #view-developer .text-slate-100,
+html.light #view-developer .text-slate-200,
+html.light #view-developer .text-slate-300,
+body.light #view-developer .text-slate-100,
+body.light #view-developer .text-slate-200,
+body.light #view-developer .text-slate-300 {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] #view-developer .text-slate-400,
+html.light #view-developer .text-slate-400,
+body.light #view-developer .text-slate-400 {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] #view-developer .border-slate-800,
+html.light #view-developer .border-slate-800,
+body.light #view-developer .border-slate-800 {
+  border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .dev-tab-btn,
+html.light .dev-tab-btn,
+body.light .dev-tab-btn {
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] #dev-telemetry-log-feed,
+html.light #dev-telemetry-log-feed,
+body.light #dev-telemetry-log-feed {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="light"] #batch-create-modal .bg-slate-900,
+html[data-theme="light"] #batch-create-modal .bg-slate-950,
+html.light #batch-create-modal .bg-slate-900,
+html.light #batch-create-modal .bg-slate-950,
+body.light #batch-create-modal .bg-slate-900,
+body.light #batch-create-modal .bg-slate-950 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .batch-cat-btn,
+html.light .batch-cat-btn,
+body.light .batch-cat-btn,
+html[data-theme="light"] .batch-brand-chip,
+html.light .batch-brand-chip,
+body.light .batch-brand-chip,
+html[data-theme="light"] .batch-size-letter-btn,
+html.light .batch-size-letter-btn,
+body.light .batch-size-letter-btn,
+html[data-theme="light"] .batch-size-num-btn,
+html.light .batch-size-num-btn,
+body.light .batch-size-num-btn {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .batch-cat-btn:hover,
+html.light .batch-cat-btn:hover,
+body.light .batch-cat-btn:hover,
+html[data-theme="light"] .batch-brand-chip:hover,
+html.light .batch-brand-chip:hover,
+body.light .batch-brand-chip:hover {
+  background-color: #f1f5f9 !important;
+}
 

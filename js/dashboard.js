@@ -78,11 +78,253 @@ class IIIDashboard {
       });
     }
 
+    // 6. Deep Analysis Modal Close & Search & Export handlers
+    const btnCloseAnalysis = document.getElementById('btn-close-deep-analysis');
+    if (btnCloseAnalysis) {
+      btnCloseAnalysis.addEventListener('click', () => {
+        const modal = document.getElementById('deep-analysis-modal');
+        if (modal) modal.classList.add('modal-hidden');
+      });
+    }
+
+    const inputSearchAnalysis = document.getElementById('deep-analysis-search');
+    if (inputSearchAnalysis) {
+      inputSearchAnalysis.addEventListener('input', () => {
+        this.renderDeepAnalysisRows(inputSearchAnalysis.value);
+      });
+    }
+
+    const btnExportAnalysisCSV = document.getElementById('btn-export-deep-analysis-csv');
+    if (btnExportAnalysisCSV) {
+      btnExportAnalysisCSV.addEventListener('click', () => {
+        this.exportDeepAnalysisCSV();
+      });
+    }
+
     // State events
     window.III_State.on('saleCompleted', () => this.refresh());
     window.III_State.on('stockUpdated', () => this.refresh());
     window.III_State.on('refreshAll', () => this.refresh());
     window.III_State.on('themeChanged', (theme) => this.updateThemeIcon(theme));
+  }
+
+  // =========================================================================
+  // DEEP ANALYSIS & KPI DRILL-DOWN MODAL
+  // =========================================================================
+  openDeepAnalysis(metricKey) {
+    const state = window.III_State;
+    const modal = document.getElementById('deep-analysis-modal');
+    if (!modal) return;
+
+    this.currentAnalysisKey = metricKey;
+    const sales = this.getFilteredSales();
+    const expenses = this.getFilteredExpenses();
+
+    let revenue = 0;
+    let grossProfit = 0;
+    let totalUnits = 0;
+    sales.forEach(s => {
+      revenue += Number(s.totalAmount) || 0;
+      grossProfit += Number(s.totalProfit) || 0;
+      totalUnits += Number(s.quantity) || 1;
+    });
+
+    let totalExpenses = 0;
+    expenses.forEach(e => {
+      totalExpenses += Number(e.amount) || 0;
+    });
+    const netProfit = grossProfit - totalExpenses;
+
+    const elTitle = document.getElementById('deep-analysis-title');
+    const elSubtitle = document.getElementById('deep-analysis-subtitle');
+    const elBadge = document.getElementById('deep-analysis-scope-badge');
+    const elIcon = document.getElementById('deep-analysis-icon-container');
+
+    const elKpi1Label = document.getElementById('deep-analysis-kpi1-label');
+    const elKpi1Val = document.getElementById('deep-analysis-kpi1-value');
+    const elKpi2Label = document.getElementById('deep-analysis-kpi2-label');
+    const elKpi2Val = document.getElementById('deep-analysis-kpi2-value');
+    const elKpi3Label = document.getElementById('deep-analysis-kpi3-label');
+    const elKpi3Val = document.getElementById('deep-analysis-kpi3-value');
+
+    const searchInput = document.getElementById('deep-analysis-search');
+    if (searchInput) searchInput.value = '';
+
+    if (metricKey === 'revenue') {
+      if (elTitle) elTitle.textContent = 'Gross Revenue Deep Analysis';
+      if (elSubtitle) elSubtitle.textContent = `Itemized inflow breakdown of all sales transactions for "${this.activeTimeframe.toUpperCase()}" timeframe`;
+      if (elBadge) elBadge.textContent = 'Revenue Audit';
+      if (elIcon) elIcon.innerHTML = '💰';
+
+      if (elKpi1Label) elKpi1Label.textContent = 'Total Gross Inflow';
+      if (elKpi1Val) elKpi1Val.textContent = state.formatMoney(revenue);
+
+      if (elKpi2Label) elKpi2Label.textContent = 'Sales Transactions';
+      if (elKpi2Val) elKpi2Val.textContent = `${sales.length} Receipts`;
+
+      const avgTicket = sales.length > 0 ? Math.round(revenue / sales.length) : 0;
+      if (elKpi3Label) elKpi3Label.textContent = 'Average Basket Size';
+      if (elKpi3Val) elKpi3Val.textContent = state.formatMoney(avgTicket);
+    } else if (metricKey === 'gross_profit') {
+      if (elTitle) elTitle.textContent = 'Gross Profit Margin Drill-Down';
+      if (elSubtitle) elSubtitle.textContent = 'Realized margin earned above True Landed Cost (TLC) on all sold boutique items';
+      if (elBadge) elBadge.textContent = 'Profit Margin';
+      if (elIcon) elIcon.innerHTML = '📈';
+
+      if (elKpi1Label) elKpi1Label.textContent = 'Total Gross Spread';
+      if (elKpi1Val) elKpi1Val.textContent = `+${state.formatMoney(grossProfit)}`;
+
+      if (elKpi2Label) elKpi2Label.textContent = 'Units Cleared';
+      if (elKpi2Val) elKpi2Val.textContent = `${totalUnits} Items Sold`;
+
+      const marginPct = revenue > 0 ? Math.round((grossProfit / revenue) * 100) : 0;
+      if (elKpi3Label) elKpi3Label.textContent = 'Effective Gross Margin';
+      if (elKpi3Val) elKpi3Val.textContent = `${marginPct}% Margin`;
+    } else if (metricKey === 'net_profit') {
+      if (elTitle) elTitle.textContent = 'Net Realized Profit Audit';
+      if (elSubtitle) elSubtitle.textContent = 'Bottom-line realization: Selling Price minus True Landed Cost (TLC) minus Operating Expenses';
+      if (elBadge) elBadge.textContent = 'Net Realization';
+      if (elIcon) elIcon.innerHTML = '💎';
+
+      if (elKpi1Label) elKpi1Label.textContent = 'Net Realized Inflow';
+      if (elKpi1Val) elKpi1Val.textContent = `${netProfit >= 0 ? '+' : ''}${state.formatMoney(netProfit)}`;
+
+      if (elKpi2Label) elKpi2Label.textContent = 'Total Expenses Deducted';
+      if (elKpi2Val) elKpi2Val.textContent = state.formatMoney(totalExpenses);
+
+      const netMargin = revenue > 0 ? Math.round((netProfit / revenue) * 100) : 0;
+      if (elKpi3Label) elKpi3Label.textContent = 'Net Efficiency Ratio';
+      if (elKpi3Val) elKpi3Val.textContent = `${netMargin}% Net Yield`;
+    } else if (metricKey === 'units_sold') {
+      if (elTitle) elTitle.textContent = 'Units Sold & Inventory Velocity';
+      if (elSubtitle) elSubtitle.textContent = 'Breakdown of inventory clearance and physical volume dispatched from the atelier';
+      if (elBadge) elBadge.textContent = 'Velocity Audit';
+      if (elIcon) elIcon.innerHTML = '🛍️';
+
+      if (elKpi1Label) elKpi1Label.textContent = 'Total Garments Sold';
+      if (elKpi1Val) elKpi1Val.textContent = `${totalUnits.toLocaleString()} PCS`;
+
+      const uniqueItems = new Set(sales.map(s => s.itemName || s.itemId)).size;
+      if (elKpi2Label) elKpi2Label.textContent = 'Unique Garment Lines';
+      if (elKpi2Val) elKpi2Val.textContent = `${uniqueItems} Distinct Items`;
+
+      if (elKpi3Label) elKpi3Label.textContent = 'Average Units / Order';
+      const avgQty = sales.length > 0 ? (totalUnits / sales.length).toFixed(1) : '0';
+      if (elKpi3Val) elKpi3Val.textContent = `${avgQty} pcs/order`;
+    }
+
+    this.renderDeepAnalysisRows('');
+    modal.classList.remove('modal-hidden');
+  }
+
+  renderDeepAnalysisRows(query = '') {
+    const tbody = document.getElementById('deep-analysis-table-body');
+    if (!tbody) return;
+
+    const state = window.III_State;
+    const sales = this.getFilteredSales();
+    const q = (query || '').toLowerCase().trim();
+
+    let filtered = sales.filter(s => {
+      if (!q) return true;
+      const name = (s.itemName || '').toLowerCase();
+      const receipt = (s.receiptNo || '').toLowerCase();
+      const operator = (s.createdByStaffName || s.staffName || '').toLowerCase();
+      const brand = (s.brand || '').toLowerCase();
+      const cat = (s.category || '').toLowerCase();
+      return name.includes(q) || receipt.includes(q) || operator.includes(q) || brand.includes(q) || cat.includes(q);
+    });
+
+    // Sort by recent first
+    filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="py-8 text-center text-slate-500 text-xs">
+            No matching contributing transactions found for this view.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(s => {
+      const qty = Number(s.quantity) || 1;
+      const unitPrice = Number(s.unitPrice) || Math.round((Number(s.totalAmount) || 0) / qty);
+      const unitCost = Number(s.unitBuyingPrice) || 0;
+      const tlc = Number(s.unitTrueLandedCost) || unitCost;
+      const profit = Number(s.totalProfit) || (unitPrice - tlc) * qty;
+      const dateStr = s.timestamp ? new Date(s.timestamp).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'N/A';
+      const staff = s.createdByStaffName || s.staffName || 'Admin';
+
+      return `
+        <tr class="hover:bg-slate-900/60 transition text-xs">
+          <td class="py-3 px-3">
+            <div class="font-bold text-slate-100">${s.itemName || 'Garment Item'}</div>
+            <div class="text-[10px] text-amber-400 font-mono">${s.receiptNo || '#'} &bull; ${dateStr}</div>
+          </td>
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${s.mode === 'wholesale' ? 'bg-amber-500/20 text-amber-300' : 'bg-blue-500/20 text-blue-300'}">
+              ${s.category || s.mode || 'Retail'}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-center font-bold text-slate-200">${qty}</td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-slate-100">${state.formatMoney(unitPrice * qty)}</td>
+          <td class="py-3 px-3 text-right font-mono text-slate-400">${state.formatMoney(tlc * qty)}</td>
+          <td class="py-3 px-3 text-right font-mono font-bold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+            ${profit >= 0 ? '+' : ''}${state.formatMoney(profit)}
+          </td>
+          <td class="py-3 px-3 text-right">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-medium text-slate-300">${staff}</span>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  exportDeepAnalysisCSV() {
+    const sales = this.getFilteredSales();
+    if (sales.length === 0) {
+      window.III_State.showToast('No transaction data to export', 'warning');
+      return;
+    }
+
+    const rows = [
+      ['Receipt No', 'Date', 'Garment Name', 'Category', 'Quantity', 'Selling Price (RWF)', 'True Landed Cost (RWF)', 'Realized Profit (RWF)', 'Operator']
+    ];
+
+    sales.forEach(s => {
+      const qty = Number(s.quantity) || 1;
+      const unitPrice = Number(s.unitPrice) || Math.round((Number(s.totalAmount) || 0) / qty);
+      const unitCost = Number(s.unitBuyingPrice) || 0;
+      const tlc = Number(s.unitTrueLandedCost) || unitCost;
+      const profit = Number(s.totalProfit) || (unitPrice - tlc) * qty;
+      const dateStr = s.timestamp ? new Date(s.timestamp).toISOString() : '';
+      const staff = s.createdByStaffName || s.staffName || 'Admin';
+
+      rows.push([
+        `"${s.receiptNo || ''}"`,
+        `"${dateStr}"`,
+        `"${(s.itemName || '').replace(/"/g, '""')}"`,
+        `"${s.category || s.mode || ''}"`,
+        qty,
+        unitPrice * qty,
+        tlc * qty,
+        profit,
+        `"${staff}"`
+      ]);
+    });
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `III_Deep_Analysis_${this.currentAnalysisKey || 'audit'}_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.III_State.showToast('Metric breakdown exported to CSV', 'success');
   }
 
   updateThemeIcon(theme) {

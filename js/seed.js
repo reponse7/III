@@ -349,18 +349,18 @@ class IIISeed {
       await db.saveExpense(exp);
     }
 
-    // Default settings with strict RWF
+    // Default settings with strict RWF & Developer Master PIN 8614
     await db.saveSettings({
       storeName: 'III INVENTORY KIGALI',
       ownerName: 'Alexander Vance',
       phone: '+250 788 000 111',
       currency: 'RWF',
-      adminPin: '1234',
-      staffPin: '0000',
+      adminPin: '8614',
+      staffMembers: [],
       initializedAt: new Date().toISOString()
     });
 
-    console.log('III Inventory boutique demo dataset in RWF loaded successfully.');
+    console.log('III Inventory boutique dataset in RWF loaded with Master PIN 8614.');
   }
 }
 

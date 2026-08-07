@@ -31,7 +31,8 @@ class IIISales {
         btnWholesale.classList.remove('text-white', 'font-bold');
         btnWholesale.classList.add('text-slate-400');
         this.renderStockGrid();
-        window.III_State.showToast('Switched to Retail Pricing Mode', 'info', 1500);
+        const msg = window.III_I18n?.currentLang === 'rw' ? 'Wahinduye ku giciro cya Detaye (Retail Mode)' : 'Switched to Retail Pricing Mode';
+        window.III_State.showToast(msg, 'info', 1500);
       });
 
       btnWholesale.addEventListener('click', () => {
@@ -42,7 +43,8 @@ class IIISales {
         btnRetail.classList.remove('text-white', 'font-bold');
         btnRetail.classList.add('text-slate-400');
         this.renderStockGrid();
-        window.III_State.showToast('Switched to Wholesale Tier Mode', 'info', 1500);
+        const msg = window.III_I18n?.currentLang === 'rw' ? "Wahinduye ku giciro cy'Ikiranguzo (Wholesale Mode)" : 'Switched to Wholesale Tier Mode';
+        window.III_State.showToast(msg, 'info', 1500);
       });
     }
 
@@ -449,11 +451,11 @@ class IIISales {
 
               <!-- High Contrast Stock Badges (Highly readable in both Dark and Light modes) -->
               ${isOutOfStock ? `
-                <span class="pos-stock-badge pos-stock-badge-out">Sold Out</span>
+                <span class="pos-stock-badge pos-stock-badge-out">${window.III_I18n?.formatStockStatus(0) || 'Sold Out'}</span>
               ` : isLowStock ? `
-                <span class="pos-stock-badge pos-stock-badge-low">⚠️ ${item.quantity} left</span>
+                <span class="pos-stock-badge pos-stock-badge-low">${window.III_I18n?.formatStockStatus(item.quantity, lowThreshold) || `⚠️ ${item.quantity} left`}</span>
               ` : `
-                <span class="pos-stock-badge pos-stock-badge-normal">${item.quantity} in stock</span>
+                <span class="pos-stock-badge pos-stock-badge-normal">${window.III_I18n?.formatStockStatus(item.quantity, lowThreshold) || `${item.quantity} in stock`}</span>
               `}
 
               <!-- Color Dot -->
@@ -468,7 +470,7 @@ class IIISales {
             
             <!-- Specs Pill -->
             <div class="flex items-center gap-1.5 mt-2 flex-wrap text-[11px] text-slate-400">
-              <span class="bg-slate-900 px-2 py-0.5 rounded-md border border-slate-800 font-medium">${item.category}</span>
+              <span class="bg-slate-900 px-2 py-0.5 rounded-md border border-slate-800 font-medium">${window.III_I18n ? window.III_I18n.formatCategory(item.category) : item.category}</span>
               <span class="bg-slate-900 px-2 py-0.5 rounded-md border border-slate-800 font-medium">${sizeDisplay}</span>
             </div>
           </div>
@@ -476,7 +478,7 @@ class IIISales {
           <!-- Price & Action -->
           <div class="mt-3.5 pt-2.5 border-t border-slate-800 flex items-center justify-between">
             <div>
-              <div class="text-[10px] text-slate-400 uppercase font-semibold">${isWholesale ? 'Wholesale Price' : 'Retail Price'}</div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">${isWholesale ? (window.III_I18n?.t('stock_wholesale_price') || 'Wholesale Price') : (window.III_I18n?.t('stock_retail_price') || 'Retail Price')}</div>
               <div class="text-sm sm:text-base font-black text-slate-100 privacy-sensitive">
                 ${state.formatMoney(activePrice)}
               </div>
@@ -644,8 +646,10 @@ class IIISales {
       };
     }
 
+    const operator = window.III_DB.getCurrentOperator();
+    const trueLandedCost = window.III_DB.calculateTrueLandedCost(this.selectedItem);
     const totalAmount = qty * unitPrice;
-    const totalCost = qty * (this.selectedItem.buyingPrice || 0);
+    const totalCost = qty * trueLandedCost;
     const totalProfit = totalAmount - totalCost;
 
     const receiptNo = `III-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
@@ -662,12 +666,16 @@ class IIISales {
       mode: isWholesale ? 'wholesale' : 'retail',
       unitPrice,
       totalAmount,
-      unitCost: this.selectedItem.buyingPrice || 0,
+      unitCost: trueLandedCost,
+      trueLandedCost: trueLandedCost,
       totalCost,
       totalProfit,
       paymentMethod: this.activePaymentMethod,
       isDebt: !!isDebt,
       debtDetails,
+      createdByStaffName: operator.name,
+      createdById: operator.id,
+      role: operator.role,
       timestamp: Date.now(),
       createdAt: new Date().toISOString()
     };
@@ -679,8 +687,14 @@ class IIISales {
     this.selectedItem.quantity -= qty;
     await db.saveStockItem(this.selectedItem);
 
-    // Audit log
-    await db.logAudit('Sale Completed', { receiptNo, itemName: newSale.itemName, totalAmount });
+    // Audit log with full accountability
+    await db.logAudit('Sale Completed', { 
+      receiptNo, 
+      itemName: newSale.itemName, 
+      totalAmount, 
+      operator: operator.name, 
+      role: operator.role 
+    });
 
     // Close checkout modal
     this.closeCheckoutModal();
@@ -723,29 +737,37 @@ class IIISales {
       phone: '+250 788 000 111'
     };
 
+    const staffName = sale.createdByStaffName || sale.createdByName || 'Master Admin';
+    const isRw = window.III_I18n?.currentLang === 'rw';
+
     container.innerHTML = `
+      <!-- Receipt Header -->
       <div class="text-center pb-3 border-b border-slate-800">
-        <div class="font-serif font-black text-xl text-amber-400 tracking-widest uppercase">${config.storeName}</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Haute Retail & Satorial Suite</div>
+        <div class="font-serif font-black text-xl text-amber-400 tracking-widest uppercase">${config.storeName || 'III INVENTORY KIGALI'}</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">${isRw ? "Ububiko bw'Imyenda n'Ubudozi Mpuzamahanga" : "Haute Retail & Satorial Suite"}</div>
         <div class="text-[10px] text-slate-500">Tel: ${config.phone || '+250 788 000 111'} &bull; Kigali, Rwanda</div>
       </div>
 
       <div class="py-3 border-b border-slate-800 text-xs space-y-1">
         <div class="flex justify-between">
-          <span class="text-slate-400">Receipt No:</span>
+          <span class="text-slate-400">${isRw ? 'Inyemezabwishyu No:' : 'Receipt No:'}</span>
           <span class="font-mono font-bold text-slate-100">${sale.receiptNo}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-400">Date:</span>
+          <span class="text-slate-400">${isRw ? "Itariki n'Isaha:" : 'Date:'}</span>
           <span class="text-slate-200">${new Date(sale.timestamp).toLocaleString()}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-400">Mode / Channel:</span>
-          <span class="text-slate-200 uppercase font-semibold">${sale.mode} &bull; ${sale.paymentMethod}</span>
+          <span class="text-slate-400">${isRw ? 'Uburyo bwo Kwishyura:' : 'Mode / Channel:'}</span>
+          <span class="text-slate-200 uppercase font-semibold">${sale.mode} &bull; ${window.III_I18n ? window.III_I18n.formatPaymentMethod(sale.paymentMethod) : sale.paymentMethod}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">${isRw ? 'Yakirijwe na:' : 'Served By:'}</span>
+          <span class="text-amber-300 font-bold">${staffName}</span>
         </div>
         ${sale.isDebt ? `
           <div class="flex justify-between text-amber-400 font-semibold">
-            <span>Client (Credit):</span>
+            <span>${isRw ? 'Umukiriya (Umwenda):' : 'Client (Credit):'}</span>
             <span>${sale.debtDetails.clientName}</span>
           </div>
         ` : ''}
@@ -764,33 +786,33 @@ class IIISales {
       <!-- Totals -->
       <div class="py-3 text-xs space-y-1.5">
         <div class="flex justify-between text-sm font-black text-slate-100">
-          <span>GRAND TOTAL:</span>
+          <span>${isRw ? 'AYISHYUWE YOSE:' : 'GRAND TOTAL:'}</span>
           <span class="text-amber-400">${state.formatMoney(sale.totalAmount)}</span>
         </div>
 
         ${sale.isDebt ? `
           <div class="flex justify-between text-slate-300">
-            <span>Amount Paid:</span>
+            <span>${isRw ? 'Ayatanzwe Mbere:' : 'Amount Paid:'}</span>
             <span>${state.formatMoney(sale.debtDetails.amountPaid)}</span>
           </div>
           <div class="flex justify-between font-bold text-rose-400">
-            <span>Balance Due:</span>
+            <span>${isRw ? 'Asigaye Kwishyurwa:' : 'Balance Due:'}</span>
             <span>${state.formatMoney(sale.debtDetails.remainingBalance)}</span>
           </div>
           <div class="flex justify-between text-[11px] text-slate-400">
-            <span>Due Date:</span>
-            <span>${sale.debtDetails.dueDate || 'Flexible'}</span>
+            <span>${isRw ? 'Itariki yo Kwishyura:' : 'Due Date:'}</span>
+            <span>${sale.debtDetails.dueDate || (isRw ? 'Igihe cyose' : 'Flexible')}</span>
           </div>
         ` : `
           <div class="flex justify-between text-slate-400">
-            <span>Status:</span>
-            <span class="text-emerald-400 font-bold">PAID IN FULL</span>
+            <span>${isRw ? 'Imiterere:' : 'Status:'}</span>
+            <span class="text-emerald-400 font-bold">${isRw ? 'YISHYUWE YOSE' : 'PAID IN FULL'}</span>
           </div>
         `}
       </div>
 
       <div class="text-center pt-2 text-[10px] text-slate-500 font-serif">
-        THANK YOU FOR YOUR PATRONAGE &bull; III INVENTORY
+        ${isRw ? 'MURAKOZE GUHITAMO III INVENTORY KIGALI &bull; TWISHIMIYE KUBAKORERA' : 'THANK YOU FOR YOUR PATRONAGE &bull; III INVENTORY'}
       </div>
     `;
 
@@ -798,11 +820,20 @@ class IIISales {
     const waBtn = document.getElementById('btn-share-receipt-whatsapp');
     if (waBtn) {
       const phone = (sale.isDebt && sale.debtDetails?.phone) ? sale.debtDetails.phone.replace(/[^0-9]/g, '') : '';
-      const text = encodeURIComponent(
+      const text = isRw ? encodeURIComponent(
+        `*${config.storeName} - INYEMEZABWISHYU Y'ICURUZA*\n` +
+        `Inyemezabwishyu #: ${sale.receiptNo}\n` +
+        `Igicuruzwa: ${sale.itemName} (${sale.quantity}x)\n` +
+        `Yose Hamwe: ${state.formatMoney(sale.totalAmount)}\n` +
+        `Yakirijwe na: ${staffName}\n` +
+        `${sale.isDebt ? `Ayishyuweho: ${state.formatMoney(sale.debtDetails.amountPaid)}\nAsigaye: ${state.formatMoney(sale.debtDetails.remainingBalance)}\n` : 'Imiterere: YISHYUWE YOSE\n'}` +
+        `Itariki: ${new Date(sale.timestamp).toLocaleDateString()}\nMurakoze cyane kubana natwe!`
+      ) : encodeURIComponent(
         `*${config.storeName} - DIGITAL RECEIPT*\n` +
         `Receipt #: ${sale.receiptNo}\n` +
         `Item: ${sale.itemName} (${sale.quantity}x)\n` +
         `Total: ${state.formatMoney(sale.totalAmount)}\n` +
+        `Served by: ${staffName}\n` +
         `${sale.isDebt ? `Paid: ${state.formatMoney(sale.debtDetails.amountPaid)}\nBalance: ${state.formatMoney(sale.debtDetails.remainingBalance)}\n` : 'Status: PAID IN FULL\n'}` +
         `Date: ${new Date(sale.timestamp).toLocaleDateString()}\nThank you!`
       );
@@ -841,7 +872,7 @@ class IIISales {
       `;
     } else {
       container.innerHTML = recent5.map(sale => {
-        const staffName = sale.createdByName || (sale.createdById ? (sale.createdById === 'admin_master' ? 'Admin (Owner)' : sale.createdById) : 'Floor Staff');
+        const staffName = sale.createdByStaffName || sale.createdByName || (sale.createdById ? (sale.createdById === 'admin_master' ? 'Master Admin' : sale.createdById) : 'Floor Staff');
         const formattedDate = new Date(sale.timestamp || sale.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
         const isDebt = Boolean(sale.isDebt);
         const saleJson = JSON.stringify(sale).replace(/"/g, '&quot;');
@@ -860,7 +891,7 @@ class IIISales {
               </div>
               <div class="text-xs font-bold text-slate-100">${sale.itemName} (${sale.quantity}x)</div>
               <div class="text-[11px] text-slate-400 flex items-center gap-2 flex-wrap">
-                <span>By: <strong class="text-slate-300 font-semibold">${staffName}</strong></span>
+                <span>By: <strong class="text-amber-300 font-semibold">${staffName}</strong></span>
                 <span>&bull;</span>
                 <span>${formattedDate}</span>
               </div>
@@ -868,7 +899,7 @@ class IIISales {
 
             <div class="flex items-center sm:flex-col items-end justify-between w-full sm:w-auto gap-2">
               <div class="text-right">
-                <div class="text-xs font-black text-slate-100 privacy-sensitive">${state.formatMoney(sale.totalAmount)}</div>
+                <div class="text-xs font-black text-slate-100 font-mono">${state.formatMoney(sale.totalAmount)}</div>
                 ${isDebt ? `<div class="text-[10px] text-rose-400 font-semibold">Bal: ${state.formatMoney(sale.debtDetails?.remainingBalance || 0)}</div>` : ''}
               </div>
               <button onclick='window.III_Sales.openReceiptModal(${saleJson})' class="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-xs font-bold transition flex items-center gap-1">

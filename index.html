@@ -394,23 +394,27 @@
         <nav class="hidden md:flex items-center gap-1.5 bg-[#131826] p-1.5 rounded-2xl border border-[#1f293d]">
           <button onclick="window.III_App.switchTab('dashboard')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-2" data-tab="dashboard">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            Dashboard
+            <span data-i18n="nav_dashboard">Dashboard</span>
           </button>
           <button onclick="window.III_App.switchTab('sales')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-2" data-tab="sales">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            Sales POS
+            <span data-i18n="nav_sales">Sales POS</span>
           </button>
           <button onclick="window.III_App.switchTab('stock')" class="desktop-nav-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-2" data-tab="stock">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-            Stock &amp; Batches
+            <span data-i18n="nav_stock">Stock &amp; Batches</span>
           </button>
           <button onclick="window.III_App.switchTab('expenses')" class="desktop-nav-btn admin-only-tab px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-2" data-tab="expenses">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-            Expenses
+            <span data-i18n="nav_expenses">Expenses</span>
           </button>
           <button onclick="window.III_App.switchTab('admin')" class="desktop-nav-btn admin-only-tab px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-2" data-tab="admin">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-            Valuation &amp; Debt
+            <span data-i18n="nav_admin">Valuation &amp; Debt</span>
+          </button>
+          <button onclick="window.III_App.switchTab('developer')" class="desktop-nav-btn developer-only-tab hidden px-4 py-2 rounded-xl text-xs font-bold text-emerald-300 hover:text-white border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/60 transition flex items-center gap-2" data-tab="developer">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+            <span data-i18n="nav_developer">Developer</span>
           </button>
         </nav>
 
@@ -456,80 +460,80 @@
         <!-- Header & Timeframe Filter Chips -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 class="font-serif font-black text-xl sm:text-2xl text-slate-100 tracking-wide uppercase">Executive Analytics</h1>
-            <p class="text-xs text-slate-400 mt-0.5">Real-time financial performance & inventory health in RWF</p>
+            <h1 class="font-serif font-black text-xl sm:text-2xl text-slate-100 tracking-wide uppercase" data-i18n="dashboard_heading">Executive Analytics</h1>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="dashboard_subheading">Real-time financial performance & inventory health in RWF</p>
           </div>
 
           <!-- Timeframe Selector -->
           <div class="flex items-center gap-1.5 bg-[#131826] p-1.5 rounded-2xl border border-[#1f293d] overflow-x-auto no-scrollbar">
-            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white" data-timeframe="day">Today</button>
-            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="week">Week</button>
-            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="month">Month</button>
-            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="year">Year</button>
-            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="all">All</button>
+            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white" data-timeframe="day" data-i18n="timeframe_today">Today</button>
+            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="week" data-i18n="timeframe_week">Week</button>
+            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="month" data-i18n="timeframe_month">Month</button>
+            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="year" data-i18n="timeframe_year">Year</button>
+            <button class="timeframe-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400" data-timeframe="all" data-i18n="timeframe_all">All</button>
           </div>
         </div>
 
         <!-- 4-Column Responsive KPI Cards Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
-          <!-- Card 1: Revenue -->
-          <div class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group">
+          <!-- Card 1: Revenue (Clickable Deep Analysis) -->
+          <div onclick="window.III_Dashboard.openDeepAnalysis('revenue')" class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group hover:border-blue-500/60 hover:scale-[1.01] transition-all shadow-lg">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Gross Revenue</span>
-              <span class="p-2 rounded-xl bg-blue-500/20 text-blue-400">
+              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider" data-i18n="kpi_total_revenue">Gross Revenue</span>
+              <span class="p-2 rounded-xl bg-blue-500/20 text-blue-400 group-hover:scale-110 transition-transform">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               </span>
             </div>
             <div id="kpi-revenue" class="text-2xl font-black text-slate-100 privacy-sensitive">0 RWF</div>
             <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
-              <span>Realized Inflow</span>
-              <span class="text-blue-400 font-bold">100% Locked</span>
+              <span data-i18n="kpi_realized_inflow">Realized Inflow</span>
+              <span class="text-blue-400 font-bold flex items-center gap-0.5" data-i18n="kpi_tap_for_analysis">🔍 Tap for Analysis</span>
             </div>
           </div>
 
-          <!-- Card 2: Gross Profit -->
-          <div class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group">
+          <!-- Card 2: Gross Profit (Clickable Deep Analysis) -->
+          <div onclick="window.III_Dashboard.openDeepAnalysis('gross_profit')" class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group hover:border-amber-500/60 hover:scale-[1.01] transition-all shadow-lg">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Gross Profit</span>
-              <span class="p-2 rounded-xl bg-amber-500/20 text-amber-400">
+              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider" data-i18n="kpi_gross_profit">Gross Profit</span>
+              <span class="p-2 rounded-xl bg-amber-500/20 text-amber-400 group-hover:scale-110 transition-transform">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
               </span>
             </div>
             <div id="kpi-gross-profit" class="text-2xl font-black text-amber-400 privacy-sensitive">0 RWF</div>
             <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
-              <span>Markup Spread</span>
               <span id="kpi-margin-badge" class="text-amber-400 font-bold">0% Margin</span>
+              <span class="text-amber-400 font-bold flex items-center gap-0.5" data-i18n="kpi_tap_for_analysis">🔍 Tap for Analysis</span>
             </div>
           </div>
 
-          <!-- Card 3: Net Profit -->
-          <div class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group">
+          <!-- Card 3: Net Profit (Clickable Deep Analysis) -->
+          <div onclick="window.III_Dashboard.openDeepAnalysis('net_profit')" class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group hover:border-emerald-500/60 hover:scale-[1.01] transition-all shadow-lg">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Net Profit</span>
-              <span class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
+              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider" data-i18n="kpi_net_profit">Net Profit</span>
+              <span class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 group-hover:scale-110 transition-transform">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
               </span>
             </div>
             <div id="kpi-net-profit" class="text-2xl font-black text-emerald-400 privacy-sensitive">0 RWF</div>
             <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
-              <span>After Overhead</span>
-              <span class="text-emerald-400 font-bold">Bottom Line</span>
+              <span data-i18n="kpi_after_overheads">After Overheads</span>
+              <span class="text-emerald-400 font-bold flex items-center gap-0.5" data-i18n="kpi_tap_for_analysis">🔍 Tap for Analysis</span>
             </div>
           </div>
 
-          <!-- Card 4: Garments Sold -->
-          <div class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group">
+          <!-- Card 4: Garments Sold (Clickable Deep Analysis) -->
+          <div onclick="window.III_Dashboard.openDeepAnalysis('units_sold')" class="glass-panel p-5 rounded-3xl kpi-privacy-card cursor-pointer group hover:border-purple-500/60 hover:scale-[1.01] transition-all shadow-lg">
             <div class="flex items-center justify-between mb-3">
-              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider">Garments Sold</span>
-              <span class="p-2 rounded-xl bg-purple-500/20 text-purple-400">
+              <span class="text-xs uppercase font-bold text-slate-400 tracking-wider" data-i18n="kpi_units_sold">Garments Sold</span>
+              <span class="p-2 rounded-xl bg-purple-500/20 text-purple-400 group-hover:scale-110 transition-transform">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
               </span>
             </div>
             <div id="kpi-units-sold" class="text-2xl font-black text-purple-300">0 PCS</div>
             <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
-              <span>Apparel Turnover</span>
-              <span class="text-purple-400 font-bold">POS Volume</span>
+              <span data-i18n="kpi_apparel_turnover">Apparel Turnover</span>
+              <span class="text-purple-400 font-bold flex items-center gap-0.5" data-i18n="kpi_tap_for_analysis">🔍 Tap for Analysis</span>
             </div>
           </div>
 
@@ -1303,34 +1307,46 @@
       <!-- ===================================================================== -->
       <section id="view-admin" class="tab-view hidden space-y-6">
         
-        <!-- Deep Valuation Metrics in RWF -->
+        <!-- Deep Valuation Metrics in RWF (Clickable for Deep Inventory Asset Breakdown) -->
         <div class="glass-panel p-5 sm:p-7 rounded-3xl">
           <div class="flex items-center justify-between mb-5">
             <div>
               <h2 class="font-serif font-black text-xl text-slate-100 uppercase tracking-wide">Enterprise Valuation</h2>
-              <p class="text-xs text-slate-400">Inventory assets & projected realizations calculated in RWF</p>
+              <p class="text-xs text-slate-400">Inventory assets &amp; projected realizations calculated in RWF &bull; Tap any card for asset breakdown</p>
             </div>
             <span id="valuation-total-units" class="px-3.5 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold border border-blue-500/30">0 Units</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div class="text-[11px] text-slate-400 uppercase font-semibold">Total Cost Valuation</div>
+            <div onclick="window.III_Admin.openValuationDrilldown('cost_val')" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-600 hover:scale-[1.02] cursor-pointer transition-all shadow-md group">
+              <div class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+                <span>Total Cost Valuation</span>
+                <span class="text-slate-400 group-hover:text-white transition text-[10px]">🔍 Breakdown</span>
+              </div>
               <div id="valuation-cost-value" class="text-xl font-black text-slate-100 mt-1 privacy-sensitive">0 RWF</div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div class="text-[11px] text-slate-400 uppercase font-semibold">Retail Realization Value</div>
+            <div onclick="window.III_Admin.openValuationDrilldown('retail_val')" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-amber-500/60 hover:scale-[1.02] cursor-pointer transition-all shadow-md group">
+              <div class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+                <span>Retail Realization Value</span>
+                <span class="text-amber-400 group-hover:text-amber-300 transition text-[10px]">🔍 Breakdown</span>
+              </div>
               <div id="valuation-retail-value" class="text-xl font-black text-amber-400 mt-1 privacy-sensitive">0 RWF</div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div class="text-[11px] text-slate-400 uppercase font-semibold">Wholesale Realization</div>
+            <div onclick="window.III_Admin.openValuationDrilldown('wholesale_val')" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-blue-500/60 hover:scale-[1.02] cursor-pointer transition-all shadow-md group">
+              <div class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+                <span>Wholesale Realization</span>
+                <span class="text-blue-400 group-hover:text-blue-300 transition text-[10px]">🔍 Breakdown</span>
+              </div>
               <div id="valuation-wholesale-value" class="text-xl font-black text-blue-400 mt-1 privacy-sensitive">0 RWF</div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-              <div class="text-[11px] text-slate-400 uppercase font-semibold">Potential Gross Spread</div>
+            <div onclick="window.III_Admin.openValuationDrilldown('profit_spread')" class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/60 hover:scale-[1.02] cursor-pointer transition-all shadow-md group">
+              <div class="text-[11px] text-slate-400 uppercase font-semibold flex items-center justify-between">
+                <span>Potential Gross Spread</span>
+                <span class="text-emerald-400 group-hover:text-emerald-300 transition text-[10px]">🔍 Breakdown</span>
+              </div>
               <div id="valuation-potential-profit" class="text-xl font-black text-emerald-400 mt-1 privacy-sensitive">+0 RWF</div>
             </div>
           </div>
@@ -1362,15 +1378,15 @@
             </div>
           </div>
 
-          <!-- Total Receivables Banner -->
-          <div class="mb-5 p-4 rounded-2xl bg-rose-950/30 border border-rose-800/40 flex items-center justify-between">
+          <!-- Total Receivables Banner (Clickable) -->
+          <div onclick="window.III_Admin.openValuationDrilldown('debt_receivables')" class="mb-5 p-4 rounded-2xl bg-rose-950/30 border border-rose-800/40 hover:border-rose-500/60 cursor-pointer transition flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               </div>
               <div>
                 <div class="text-xs text-rose-300 font-bold uppercase">Total Outstanding Debt Receivables</div>
-                <div class="text-[11px] text-slate-400">Total balance awaiting collection across all accounts</div>
+                <div class="text-[11px] text-slate-400">Total balance awaiting collection across all credit accounts &bull; Tap for debt audit</div>
               </div>
             </div>
             <div id="valuation-debt-receivables" class="text-2xl font-black text-rose-400 privacy-sensitive">0 RWF</div>
@@ -1402,17 +1418,19 @@
         <!-- Staff Access Controls & Filtered Export Reports Suite -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
-          <!-- Boutique Identity & Staff PIN Management -->
+          <!-- Boutique Identity & Created Accounts PIN / Usage Hub -->
           <div class="glass-panel p-5 sm:p-6 rounded-3xl space-y-4 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-3">
-                <h3 class="font-serif font-bold text-base text-slate-100 uppercase tracking-wider">Staff Roster &amp; Access Controls</h3>
-                <button id="btn-add-staff-member" class="px-3 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 hover:bg-blue-600 hover:text-white transition text-xs font-bold flex items-center gap-1.5">
+                <div>
+                  <h3 class="font-serif font-bold text-base text-slate-100 uppercase tracking-wider">User Accounts &amp; App Usage Hub</h3>
+                  <p class="text-xs text-slate-400">Master Admin &amp; Staff credentials, visible PINs and live app usage time</p>
+                </div>
+                <button id="btn-add-staff-member" class="px-3 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 hover:bg-blue-600 hover:text-white transition text-xs font-bold flex items-center gap-1.5 shrink-0">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                   Add Staff
                 </button>
               </div>
-              <p class="text-xs text-slate-400 mb-3">Assign boutique staff members with individual names and 4-digit PINs</p>
 
               <!-- Shop Identity Settings -->
               <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 mb-4">
@@ -1423,21 +1441,21 @@
                 </div>
               </div>
 
-              <!-- Staff Members Roster List -->
-              <div id="staff-roster-container" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                <!-- Rendered dynamically by admin.js -->
+              <!-- Master Admin & Staff Accounts List with Visible PINs & Usage Tracking -->
+              <div id="staff-roster-container" class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                <!-- Rendered dynamically by admin.js with visible PINs & app usage duration -->
               </div>
             </div>
 
             <div class="pt-2">
               <button id="btn-switch-to-staff-mode" class="w-full py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white font-bold text-xs flex items-center justify-center gap-2">
                 <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                Lock App to Staff Mode Now
+                Lock App to Restricted Staff Mode
               </button>
             </div>
           </div>
 
-          <!-- Comprehensive Filtered Export Reports & Printable Master Audit -->
+          <!-- Comprehensive Filtered Export Reports & System Reset Controls -->
           <div class="glass-panel p-5 sm:p-6 rounded-3xl space-y-4 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -1503,15 +1521,30 @@
                 </button>
               </div>
 
-              <button id="btn-seed-boutique-data" class="w-full py-2.5 rounded-xl btn-ghost-gold font-bold text-[11px] flex items-center justify-center gap-2">
-                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                Reset / Seed Boutique Demo Data (RWF)
-              </button>
+              <!-- Real Zero-State Clean Reset & Demo Seed Action Buttons -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <button id="btn-clean-reset-zero" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 border border-rose-700/50 text-rose-300 hover:text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  <span>Reset Store to 0 RWF (Clean)</span>
+                </button>
+
+                <button id="btn-seed-boutique-data" type="button" class="w-full py-2.5 px-3 rounded-xl btn-ghost-gold font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  <span>Seed Demo Records</span>
+                </button>
+              </div>
             </div>
           </div>
 
         </div>
 
+      </section>
+      
+      <!-- ===================================================================== -->
+      <!-- TAB 6: DEVELOPER ARCHITECT CONSOLE & DEEP ANALYTICS (Root PIN 8614)   -->
+      <!-- ===================================================================== -->
+      <section id="view-developer" class="tab-view hidden space-y-6">
+        <!-- Rendered dynamically by js/developer.js -->
       </section>
 
     </main>
@@ -1522,27 +1555,32 @@
     <nav class="md:hidden bottom-nav flex items-center justify-around py-2 px-2">
       <button onclick="window.III_App.switchTab('dashboard')" class="nav-item active flex flex-col items-center justify-center flex-1 py-1 text-slate-400" data-tab="dashboard">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        <span class="text-[10px] font-bold">Dash</span>
+        <span class="text-[10px] font-bold" data-i18n="nav_dashboard">Dash</span>
       </button>
 
       <button onclick="window.III_App.switchTab('sales')" class="nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400" data-tab="sales">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        <span class="text-[10px] font-bold">POS</span>
+        <span class="text-[10px] font-bold" data-i18n="nav_sales">POS</span>
       </button>
 
       <button onclick="window.III_App.switchTab('stock')" class="nav-item flex flex-col items-center justify-center flex-1 py-1 text-slate-400" data-tab="stock">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-        <span class="text-[10px] font-bold">Stock</span>
+        <span class="text-[10px] font-bold" data-i18n="nav_stock">Stock</span>
       </button>
 
       <button onclick="window.III_App.switchTab('expenses')" class="nav-item admin-only-tab flex flex-col items-center justify-center flex-1 py-1 text-slate-400" data-tab="expenses">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-        <span class="text-[10px] font-bold">Expenses</span>
+        <span class="text-[10px] font-bold" data-i18n="nav_expenses">Expenses</span>
       </button>
 
       <button onclick="window.III_App.switchTab('admin')" class="nav-item admin-only-tab flex flex-col items-center justify-center flex-1 py-1 text-slate-400" data-tab="admin">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-        <span class="text-[10px] font-bold">Admin</span>
+        <span class="text-[10px] font-bold" data-i18n="nav_admin">Admin</span>
+      </button>
+
+      <button onclick="window.III_App.switchTab('developer')" class="nav-item developer-only-tab hidden flex flex-col items-center justify-center flex-1 py-1 text-emerald-400" data-tab="developer">
+        <svg class="w-5 h-5 mb-0.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+        <span class="text-[10px] font-bold text-emerald-400" data-i18n="nav_developer">Dev</span>
       </button>
     </nav>
 
@@ -1552,46 +1590,46 @@
   <!-- 4. MODALS & POPUPS                                                        -->
   <!-- ========================================================================= -->
 
-  <!-- 4A. PIN Security Verification Modal -->
+  <!-- 4A. PIN Security Verification Modal (Spacious, High-Tactile Touch Keypad) -->
   <div id="pin-security-modal" class="modal-overlay modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-    <div class="modal-content-center w-full max-w-sm glass-panel rounded-3xl p-6 sm:p-7 flex flex-col items-center shadow-2xl">
-      <div class="w-14 h-14 rounded-2xl bg-[#131826] border border-amber-500/30 flex items-center justify-center mb-3 shadow-lg">
-        <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+    <div class="modal-content-center w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center shadow-2xl">
+      <div class="w-16 h-16 rounded-2xl bg-[#131826] border border-amber-500/40 flex items-center justify-center mb-3 shadow-xl">
+        <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
       </div>
 
-      <h3 id="pin-modal-title" class="font-serif font-black text-lg text-slate-100 text-center uppercase tracking-wide">Security Verification</h3>
-      <p id="pin-modal-subtitle" class="text-xs text-slate-400 text-center mt-0.5 mb-6">Enter 4-Digit PIN to proceed</p>
+      <h3 id="pin-modal-title" class="font-serif font-black text-xl text-slate-100 text-center uppercase tracking-wide">Security Verification</h3>
+      <p id="pin-modal-subtitle" class="text-xs text-slate-400 text-center mt-1 mb-6 font-medium">Enter 4-Digit PIN to proceed</p>
 
-      <!-- Dots -->
-      <div id="modal-pin-dots" class="flex items-center gap-4 mb-6">
+      <!-- Dots (Spacious & Distinct) -->
+      <div id="modal-pin-dots" class="flex items-center gap-5 mb-8">
         <div class="pin-dot"></div>
         <div class="pin-dot"></div>
         <div class="pin-dot"></div>
         <div class="pin-dot"></div>
       </div>
 
-      <!-- Keypad (Spacious & Tactile) -->
-      <div id="modal-keypad" class="grid grid-cols-3 gap-3 w-full">
-        <button type="button" data-value="1" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">1</button>
-        <button type="button" data-value="2" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">2</button>
-        <button type="button" data-value="3" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">3</button>
+      <!-- Keypad (Extra-Large, Ergonomic & Tactile) -->
+      <div id="modal-keypad" class="grid grid-cols-3 gap-3.5 w-full">
+        <button type="button" data-value="1" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">1</button>
+        <button type="button" data-value="2" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">2</button>
+        <button type="button" data-value="3" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">3</button>
 
-        <button type="button" data-value="4" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">4</button>
-        <button type="button" data-value="5" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">5</button>
-        <button type="button" data-value="6" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">6</button>
+        <button type="button" data-value="4" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">4</button>
+        <button type="button" data-value="5" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">5</button>
+        <button type="button" data-value="6" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">6</button>
 
-        <button type="button" data-value="7" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">7</button>
-        <button type="button" data-value="8" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">8</button>
-        <button type="button" data-value="9" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">9</button>
+        <button type="button" data-value="7" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">7</button>
+        <button type="button" data-value="8" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">8</button>
+        <button type="button" data-value="9" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">9</button>
 
         <div class="flex items-center justify-center"></div>
-        <button type="button" data-value="0" class="keypad-btn h-15 sm:h-16 rounded-2xl font-black text-xl sm:text-2xl text-slate-100 shadow-md">0</button>
-        <button type="button" data-value="backspace" class="keypad-btn h-15 sm:h-16 rounded-2xl font-bold text-slate-300 flex items-center justify-center shadow-md hover:text-rose-400">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414a2 2 0 011.414-.586H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.172a2 2 0 01-1.414-.586L3 12z"/></svg>
+        <button type="button" data-value="0" class="keypad-btn h-16 sm:h-18 rounded-2xl font-black text-2xl sm:text-3xl text-slate-100 shadow-md">0</button>
+        <button type="button" data-value="backspace" class="keypad-btn h-16 sm:h-18 rounded-2xl font-bold text-slate-300 flex items-center justify-center shadow-md hover:text-rose-400">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414-6.414a2 2 0 011.414-.586H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.172a2 2 0 01-1.414-.586L3 12z"/></svg>
         </button>
       </div>
 
-      <button id="btn-cancel-pin-modal" class="mt-5 py-2 px-6 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-400 hover:text-rose-400 transition">Cancel</button>
+      <button id="btn-cancel-pin-modal" class="mt-6 py-2.5 px-8 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-400 hover:text-rose-400 transition">Cancel</button>
     </div>
   </div>
 
@@ -1887,7 +1925,7 @@
 
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">4-Digit Security PIN</label>
-          <input type="password" id="staff-modal-pin" maxlength="4" placeholder="4-digit PIN (e.g. 0000)" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-center font-mono text-base font-bold text-amber-400 focus:outline-none focus:border-amber-500 tracking-widest">
+          <input type="password" id="staff-modal-pin" maxlength="4" placeholder="4-digit PIN" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-center font-mono text-base font-bold text-amber-400 focus:outline-none focus:border-amber-500 tracking-widest">
           <p class="text-[10px] text-slate-500 mt-1">Staff will use this PIN to log in and sell in Floor Staff Mode.</p>
         </div>
       </div>
@@ -2040,7 +2078,7 @@
         <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800/90 space-y-4">
           
           <!-- Consignment Lot Scenario Explanation Guide -->
-          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-blue-950/60 to-slate-900 border border-blue-500/30 text-xs space-y-1.5 shadow-sm">
+          <div id="batch-intelligence-banner" class="p-3.5 rounded-2xl bg-gradient-to-r from-blue-950/60 to-slate-900 border border-blue-500/30 text-xs space-y-1.5 shadow-sm">
             <div class="flex items-center gap-2 font-bold text-blue-300">
               <span class="text-base">🌏</span>
               <span class="uppercase tracking-wider">International Consignment Lot Intelligence</span>
@@ -2387,26 +2425,26 @@
         </div>
 
         <!-- SECTION 4: Live Consignment Realization & Financial Summary -->
-        <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 space-y-3">
+        <div id="batch-realization-summary-container" class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 space-y-3">
           <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-300">
             <span>Consignment Financial Realization Summary</span>
             <span class="text-amber-400 font-mono">Live RWF Calculations</span>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="batch-summary-subcard p-3 rounded-xl bg-slate-950/80 border border-slate-800">
               <div class="text-[10px] text-slate-400 uppercase">Direct Expenses</div>
               <div id="batch-summary-expenses" class="text-xs font-bold text-rose-400">0 RWF</div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="batch-summary-subcard p-3 rounded-xl bg-slate-950/80 border border-slate-800">
               <div class="text-[10px] text-slate-400 uppercase">Garment Buying Total</div>
               <div id="batch-summary-garment-cost" class="text-xs font-bold text-slate-200">0 RWF</div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="batch-summary-subcard p-3 rounded-xl bg-slate-950/80 border border-slate-800">
               <div class="text-[10px] text-slate-400 uppercase">Total Consignment Capital</div>
               <div id="batch-summary-total-invested" class="text-xs font-black text-amber-400">0 RWF</div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="batch-summary-subcard p-3 rounded-xl bg-slate-950/80 border border-slate-800">
               <div class="text-[10px] text-slate-400 uppercase">Est. Retail Profit</div>
               <div id="batch-summary-projected-profit" class="text-xs font-black text-emerald-400">+0 RWF (0%)</div>
             </div>
@@ -2571,6 +2609,181 @@
   </div>
 
   <!-- ========================================================================= -->
+  <!-- 4L. Deep Analysis & Metric Drill-Down Modal (Haute Audit & Intelligence)    -->
+  <!-- ========================================================================= -->
+  <div id="deep-analysis-modal" class="modal-overlay modal-hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xl">
+    <div class="modal-content-center w-full max-w-4xl glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div id="deep-analysis-icon-container" class="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl shadow-md">
+            📊
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="deep-analysis-title" class="font-serif font-black text-lg text-slate-100 uppercase tracking-wide">Gross Revenue Analysis</h3>
+              <span id="deep-analysis-scope-badge" class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-blue-500/20 text-blue-300 border border-blue-500/30">Executive Audit</span>
+            </div>
+            <p id="deep-analysis-subtitle" class="text-xs text-slate-400">Itemized audit of all contributing sales, True Landed Costs, and net margins</p>
+          </div>
+        </div>
+
+        <button id="btn-close-deep-analysis" class="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- KPI Summary Triad -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div id="deep-analysis-kpi1-label" class="text-[10px] text-slate-400 uppercase font-bold">Total Inflow / Metric Sum</div>
+          <div id="deep-analysis-kpi1-value" class="text-2xl font-black text-slate-100 mt-0.5">0 RWF</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div id="deep-analysis-kpi2-label" class="text-[10px] text-slate-400 uppercase font-bold">Volume / Contributors</div>
+          <div id="deep-analysis-kpi2-value" class="text-2xl font-black text-amber-400 mt-0.5">0 Transactions</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div id="deep-analysis-kpi3-label" class="text-[10px] text-slate-400 uppercase font-bold">Effective Efficiency / Margin</div>
+          <div id="deep-analysis-kpi3-value" class="text-2xl font-black text-emerald-400 mt-0.5">0% Profit Margin</div>
+        </div>
+      </div>
+
+      <!-- Breakdown Search & Export Bar -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+        <div class="relative flex-1">
+          <input type="text" id="deep-analysis-search" placeholder="Search contributing items, receipts, operators..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-blue-500">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-export-deep-analysis-csv" class="py-2 px-3.5 rounded-xl btn-cobalt text-xs font-bold flex items-center gap-1.5 shadow-md">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Export Metric CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Itemized Ledger Breakdown Table -->
+      <div class="rounded-2xl bg-slate-950/80 border border-slate-800 overflow-hidden">
+        <div class="max-h-72 overflow-y-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 bg-slate-900 border-b border-slate-800 text-[10px] uppercase font-bold text-slate-400">
+              <tr id="deep-analysis-table-header">
+                <th class="py-2.5 px-3">Item / Description</th>
+                <th class="py-2.5 px-3">Category / Lot</th>
+                <th class="py-2.5 px-3 text-center">Qty</th>
+                <th class="py-2.5 px-3 text-right">Price (RWF)</th>
+                <th class="py-2.5 px-3 text-right">TLC Cost</th>
+                <th class="py-2.5 px-3 text-right">Net Profit</th>
+                <th class="py-2.5 px-3 text-right">Operator</th>
+              </tr>
+            </thead>
+            <tbody id="deep-analysis-table-body" class="divide-y divide-slate-800/60 font-medium text-slate-200">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 4N. Staff Member Create & Edit Modal (Admin Operations Hub)               -->
+  <!-- ========================================================================= -->
+  <div id="staff-member-modal" class="modal-overlay modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div class="modal-content-center w-full max-w-md glass-panel rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 border border-blue-500/30">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-400 font-bold flex items-center justify-center text-lg shadow-md">
+            👤
+          </div>
+          <div>
+            <h3 id="staff-modal-title" class="font-serif font-black text-base text-slate-100 uppercase tracking-wide">Add Staff Account</h3>
+            <p id="staff-modal-subtitle" class="text-xs text-slate-400">Configure floor member permissions and 4-digit PIN</p>
+          </div>
+        </div>
+        <button id="btn-close-staff-modal" class="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="staff-modal-id">
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Full Name</label>
+          <input type="text" id="staff-modal-name" placeholder="e.g. Diane Umutoni" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-xs font-bold focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Role</label>
+            <select id="staff-modal-role" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-xs font-bold focus:outline-none focus:border-blue-500">
+              <option value="Senior Stylist">Senior Stylist</option>
+              <option value="Floor Associate">Floor Associate</option>
+              <option value="Cashier &amp; POS">Cashier &amp; POS</option>
+              <option value="Inventory Associate">Inventory Associate</option>
+              <option value="Boutique Manager">Boutique Manager</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Phone (Optional)</label>
+            <input type="text" id="staff-modal-phone" placeholder="+250 78..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-xs focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">4-Digit Security PIN</label>
+          <input type="password" id="staff-modal-pin" maxlength="4" placeholder="4-digit PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-400 font-mono font-black text-center text-lg tracking-widest focus:outline-none focus:border-amber-500">
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button type="button" id="btn-cancel-staff-modal" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-400 hover:text-white transition">Cancel</button>
+        <button type="button" id="btn-save-staff-modal" class="flex-1 py-2.5 rounded-xl btn-cobalt text-xs font-bold shadow-lg">Save Staff</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 4M. Admin Staff & User PIN Reset Helper Modal                             -->
+  <!-- ========================================================================= -->
+  <div id="admin-pin-reset-modal" class="modal-overlay modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
+    <div class="modal-content-center w-full max-w-sm glass-panel rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 border border-amber-500/30">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#131826] border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl shadow-lg">
+        🔑
+      </div>
+      
+      <div class="text-center">
+        <h3 class="font-serif font-black text-lg text-slate-100 uppercase tracking-wide">Reset Account PIN</h3>
+        <p id="reset-pin-user-subtitle" class="text-xs text-slate-400 mt-0.5">Change login credentials while preserving all store data</p>
+      </div>
+
+      <input type="hidden" id="reset-pin-target-userid">
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Account Holder</label>
+          <input type="text" id="reset-pin-user-name" disabled class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-bold">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">New 4-Digit PIN</label>
+          <input type="password" id="reset-pin-new-pin" maxlength="4" placeholder="e.g. 1234" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-400 font-mono font-black text-center text-lg tracking-widest focus:outline-none focus:border-amber-500">
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button type="button" id="btn-cancel-admin-pin-reset" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-400 hover:text-white transition">Cancel</button>
+        <button type="button" id="btn-save-admin-pin-reset" class="flex-1 py-2.5 rounded-xl btn-gold text-xs font-bold shadow-lg">Update PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
   <!-- 4K. Initial Language Selection Modal (Hitamo Ururimi / Choose Language)     -->
   <!-- ========================================================================= -->
   <div id="language-select-modal" class="modal-overlay modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
@@ -2665,6 +2878,7 @@
   <script src="js/stock.js"></script>
   <script src="js/expenses.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/developer.js"></script>
   <script src="js/app.js"></script>
 
 </body>

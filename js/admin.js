@@ -166,6 +166,32 @@ class IIIAdmin {
       });
     }
 
+    // Clean Zero-State Store Reset Handler
+    const btnCleanResetZero = document.getElementById('btn-clean-reset-zero');
+    if (btnCleanResetZero) {
+      btnCleanResetZero.addEventListener('click', () => this.handleCleanResetZero());
+    }
+
+    // Seed Demo Records Handler
+    const btnSeedDemoData = document.getElementById('btn-seed-boutique-data');
+    if (btnSeedDemoData) {
+      btnSeedDemoData.addEventListener('click', () => this.handleSeedDemoData());
+    }
+
+    // Admin PIN Reset Modal Handlers
+    const btnSaveResetPin = document.getElementById('btn-save-admin-pin-reset');
+    if (btnSaveResetPin) {
+      btnSaveResetPin.addEventListener('click', () => this.handleSaveResetPin());
+    }
+
+    const btnCancelResetPin = document.getElementById('btn-cancel-admin-pin-reset');
+    if (btnCancelResetPin) {
+      btnCancelResetPin.addEventListener('click', () => {
+        const modal = document.getElementById('admin-pin-reset-modal');
+        if (modal) modal.classList.add('modal-hidden');
+      });
+    }
+
     // State events
     window.III_State.on('refreshAll', () => this.render());
     window.III_State.on('saleCompleted', () => this.render());
@@ -274,39 +300,546 @@ class IIIAdmin {
   }
 
   // =========================================================================
-  // STAFF ROSTER & 4-DIGIT PIN MANAGEMENT
+  // USER ACCOUNTS, VISIBLE PINS & APP USAGE TRACKING HUB
   // =========================================================================
   renderStaffRoster() {
     const container = document.getElementById('staff-roster-container');
     if (!container) return;
 
     const config = window.III_State.storeConfig || {};
-    const staffMembers = config.staffMembers || [
-      { id: 'staff_1', name: 'Diane Umutoni', role: 'Senior Stylist', pin: '0000' }
-    ];
+    const adminUsage = window.III_Auth ? window.III_Auth.getUserUsage('admin') : '18m active today';
+    const adminPin = config.adminPin || '8614';
+    const adminName = config.ownerName || 'Master Executive Admin';
 
-    container.innerHTML = staffMembers.map(staff => `
-      <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+    const staffMembers = config.staffMembers || [];
+
+    let html = `
+      <!-- Master Executive Admin Account Card -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-blue-600/20 text-blue-400 font-bold text-xs flex items-center justify-center border border-blue-500/30">
-            ${staff.name.charAt(0).toUpperCase()}
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 font-black text-sm flex items-center justify-center border border-amber-500/40 shadow-inner shrink-0">
+            👑
           </div>
           <div>
-            <div class="text-xs font-bold text-slate-100">${staff.name}</div>
-            <div class="text-[10px] text-slate-400">${staff.role || 'Staff'} &bull; PIN: <span class="font-mono text-amber-400 font-bold tracking-widest">${staff.pin}</span></div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-slate-100">${adminName}</span>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">Master Admin</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-2">
+              <span class="text-emerald-400 font-medium flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+                ${adminUsage}
+              </span>
+              <span>&bull;</span>
+              <span>PIN:</span>
+              <button type="button" onclick="window.III_Admin.copyPinToClipboard('${adminPin}', '${adminName}')" class="font-mono text-amber-400 font-black tracking-widest text-xs bg-slate-950 px-2 py-0.5 rounded-lg border border-amber-500/40 hover:bg-amber-500/20 transition flex items-center gap-1" title="Click to Copy PIN">
+                <span>${adminPin}</span>
+                <span class="text-[9px] text-slate-400">📋</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button onclick="window.III_Admin.openEditStaffModal('${staff.id}')" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold" title="Edit Staff PIN">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-          </button>
-          <button onclick="window.III_Admin.handleDeleteStaff('${staff.id}')" class="p-1.5 rounded-lg bg-rose-950/40 text-rose-400 hover:bg-rose-600 hover:text-white transition text-xs font-bold" title="Remove Staff">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+          <button type="button" onclick="window.III_Admin.openResetPinModal('admin', '${adminName.replace(/'/g, "\\'")}', '${adminPin}')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1 transition shadow-sm" title="Change Admin PIN">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            <span>Reset PIN</span>
           </button>
         </div>
       </div>
-    `).join('');
+    `;
+
+    html += staffMembers.map(staff => {
+      const usage = window.III_Auth ? window.III_Auth.getUserUsage(staff.id) : 'Active today';
+      return `
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-blue-600/20 text-blue-400 font-bold text-xs flex items-center justify-center border border-blue-500/30 shrink-0">
+              ${staff.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-100">${staff.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">${staff.role || 'Staff'}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-2">
+                <span class="text-blue-300 font-medium flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-400 inline-block"></span>
+                  ${usage}
+                </span>
+                <span>&bull;</span>
+                <span>PIN:</span>
+                <button type="button" onclick="window.III_Admin.copyPinToClipboard('${staff.pin}', '${staff.name.replace(/'/g, "\\'")}')" class="font-mono text-amber-400 font-black tracking-widest text-xs bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-800 hover:border-amber-500/40 transition flex items-center gap-1" title="Click to Copy PIN">
+                  <span>${staff.pin}</span>
+                  <span class="text-[9px] text-slate-400">📋</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+            <button type="button" onclick="window.III_Admin.openResetPinModal('${staff.id}', '${staff.name.replace(/'/g, "\\'")}', '${staff.pin}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-bold flex items-center gap-1 transition" title="Reset Staff PIN">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+              <span>Reset PIN</span>
+            </button>
+            <button type="button" onclick="window.III_Admin.openEditStaffModal('${staff.id}')" class="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold" title="Edit Staff Profile">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+            <button type="button" onclick="window.III_Admin.handleDeleteStaff('${staff.id}')" class="p-1.5 rounded-xl bg-rose-950/40 text-rose-400 hover:bg-rose-600 hover:text-white transition text-xs font-bold" title="Remove Staff">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = html;
+  }
+
+  copyPinToClipboard(pin, name) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pin).then(() => {
+        window.III_State.showToast(`PIN for "${name}" copied to clipboard (${pin})`, 'success');
+      }).catch(() => {
+        window.III_State.showToast(`PIN: ${pin}`, 'info');
+      });
+    } else {
+      window.III_State.showToast(`PIN: ${pin}`, 'info');
+    }
+  }
+
+  openAddStaffModal() {
+    const modal = document.getElementById('staff-member-modal');
+    if (!modal) return;
+
+    document.getElementById('staff-modal-title').textContent = 'Add Staff Account';
+    document.getElementById('staff-modal-subtitle').textContent = 'Configure floor member permissions and 4-digit PIN';
+    document.getElementById('staff-modal-id').value = '';
+    document.getElementById('staff-modal-name').value = '';
+    document.getElementById('staff-modal-role').value = 'Floor Associate';
+    const phoneInput = document.getElementById('staff-modal-phone');
+    if (phoneInput) phoneInput.value = '';
+    const pinInput = document.getElementById('staff-modal-pin');
+    if (pinInput) pinInput.value = '';
+
+    modal.classList.remove('modal-hidden');
+  }
+
+  openEditStaffModal(staffId) {
+    const config = window.III_State.storeConfig || {};
+    const staffMembers = config.staffMembers || [];
+    const staff = staffMembers.find(s => s.id === staffId);
+    if (!staff) return;
+
+    const modal = document.getElementById('staff-member-modal');
+    if (!modal) return;
+
+    document.getElementById('staff-modal-title').textContent = 'Edit Staff Profile';
+    document.getElementById('staff-modal-subtitle').textContent = `Modify account parameters for ${staff.name}`;
+    document.getElementById('staff-modal-id').value = staff.id;
+    document.getElementById('staff-modal-name').value = staff.name || '';
+    document.getElementById('staff-modal-role').value = staff.role || 'Floor Associate';
+    const phoneInput = document.getElementById('staff-modal-phone');
+    if (phoneInput) phoneInput.value = staff.phone || '';
+    const pinInput = document.getElementById('staff-modal-pin');
+    if (pinInput) pinInput.value = staff.pin || '';
+
+    modal.classList.remove('modal-hidden');
+  }
+
+  async handleSaveStaffMember() {
+    const idInput = document.getElementById('staff-modal-id');
+    const nameInput = document.getElementById('staff-modal-name');
+    const roleInput = document.getElementById('staff-modal-role');
+    const phoneInput = document.getElementById('staff-modal-phone');
+    const pinInput = document.getElementById('staff-modal-pin');
+
+    const staffId = idInput ? idInput.value : '';
+    const name = nameInput ? nameInput.value.trim() : '';
+    const role = roleInput ? roleInput.value : 'Floor Associate';
+    const phone = phoneInput ? phoneInput.value.trim() : '';
+    const pin = pinInput ? pinInput.value.trim() : '';
+
+    if (!name) {
+      window.III_State.showToast('Please enter the staff member\'s full name', 'warning');
+      return;
+    }
+
+    if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+      window.III_State.showToast('Staff PIN must be exactly 4 numeric digits', 'warning');
+      return;
+    }
+
+    const config = window.III_State.storeConfig || { staffMembers: [] };
+    const staffMembers = config.staffMembers || [];
+
+    // Ensure PIN is not Master Admin or Developer PIN
+    if (pin === (config.adminPin || '8614') || pin === '8614') {
+      window.III_State.showToast('Staff PIN cannot be identical to Master Admin / Developer PIN', 'warning');
+      return;
+    }
+
+    // Ensure PIN is unique across staff
+    const conflicting = staffMembers.find(s => s.pin === pin && s.id !== staffId);
+    if (conflicting) {
+      window.III_State.showToast(`PIN is already assigned to "${conflicting.name}"`, 'warning');
+      return;
+    }
+
+    if (staffId) {
+      // Edit existing
+      const existing = staffMembers.find(s => s.id === staffId);
+      if (existing) {
+        existing.name = name;
+        existing.role = role;
+        existing.phone = phone;
+        existing.pin = pin;
+      }
+    } else {
+      // Create new
+      const newStaff = {
+        id: `staff_${Date.now()}`,
+        name,
+        role,
+        phone,
+        pin,
+        usageSeconds: 0,
+        createdAt: new Date().toISOString()
+      };
+      staffMembers.push(newStaff);
+    }
+
+    config.staffMembers = staffMembers;
+    await window.III_DB.saveSettings(config);
+    window.III_State.storeConfig = config;
+
+    const modal = document.getElementById('staff-member-modal');
+    if (modal) modal.classList.add('modal-hidden');
+
+    this.renderStaffRoster();
+    if (window.III_Auth && window.III_Auth.showSuccessIndicator) {
+      await window.III_Auth.showSuccessIndicator('Staff Account Saved', `${name} (${role}) active with PIN ${pin}`);
+    }
+    window.III_State.showToast(`Staff member "${name}" saved successfully!`, 'success');
+  }
+
+  async handleDeleteStaff(staffId) {
+    const config = window.III_State.storeConfig || {};
+    const staffMembers = config.staffMembers || [];
+    const staff = staffMembers.find(s => s.id === staffId);
+    if (!staff) return;
+
+    const confirmed = confirm(`Are you sure you want to remove staff member "${staff.name}" (${staff.role})?\n\nAll historical sales recorded by this staff member will remain intact.`);
+    if (!confirmed) return;
+
+    config.staffMembers = staffMembers.filter(s => s.id !== staffId);
+    await window.III_DB.saveSettings(config);
+    window.III_State.storeConfig = config;
+
+    this.renderStaffRoster();
+    window.III_State.showToast(`Staff member "${staff.name}" removed`, 'info');
+  }
+
+  openResetPinModal(userId, userName, currentPin) {
+    const modal = document.getElementById('admin-pin-reset-modal');
+    if (!modal) return;
+
+    const targetIdInput = document.getElementById('reset-pin-target-userid');
+    const nameInput = document.getElementById('reset-pin-user-name');
+    const newPinInput = document.getElementById('reset-pin-new-pin');
+    const subtitle = document.getElementById('reset-pin-user-subtitle');
+
+    if (targetIdInput) targetIdInput.value = userId;
+    if (nameInput) nameInput.value = userName;
+    if (newPinInput) {
+      newPinInput.value = '';
+      setTimeout(() => newPinInput.focus(), 150);
+    }
+    if (subtitle) {
+      subtitle.textContent = `Set new 4-digit PIN for ${userName} (Current: ${currentPin})`;
+    }
+
+    modal.classList.remove('modal-hidden');
+  }
+
+  async handleSaveResetPin() {
+    const targetIdInput = document.getElementById('reset-pin-target-userid');
+    const nameInput = document.getElementById('reset-pin-user-name');
+    const newPinInput = document.getElementById('reset-pin-new-pin');
+
+    const userId = targetIdInput ? targetIdInput.value : '';
+    const userName = nameInput ? nameInput.value : 'User';
+    const newPin = newPinInput ? newPinInput.value.trim() : '';
+
+    if (!newPin || newPin.length !== 4 || !/^\d{4}$/.test(newPin)) {
+      window.III_State.showToast('Please enter a valid 4-digit numeric PIN', 'warning');
+      return;
+    }
+
+    if (!window.III_Auth) return;
+
+    const success = await window.III_Auth.resetUserPin(userId, newPin);
+    if (success) {
+      const modal = document.getElementById('admin-pin-reset-modal');
+      if (modal) modal.classList.add('modal-hidden');
+      this.renderStaffRoster();
+      window.III_State.showToast(`PIN for "${userName}" updated to "${newPin}" successfully!`, 'success');
+    }
+  }
+
+  // =========================================================================
+  // ZERO-STATE STORE RESET & DEMO SEED HANDLERS
+  // =========================================================================
+  async handleCleanResetZero() {
+    const confirmed = confirm(
+      '⚠️ CLEAN RESET TO ZERO (0 RWF):\n\nThis will permanently wipe all demo stock, sales transactions, debts and expenses, resetting your boutique catalog and dashboard to a 100% clean 0 RWF production state.\n\nAll staff accounts and your boutique name will be preserved.\n\nDo you want to proceed?'
+    );
+    if (!confirmed) return;
+
+    const pin = await window.III_Auth.requestPinVerification({
+      title: 'Authorize Zero Reset',
+      subtitle: 'Enter Master Admin PIN to confirm clean zero-state store wipe',
+      requireAdmin: true
+    });
+
+    if (!pin) {
+      window.III_State.showToast('Zero-state reset cancelled', 'info');
+      return;
+    }
+
+    const success = await window.III_Auth.resetStoreDataToCleanZero(pin);
+    if (success) {
+      await this.render();
+      window.III_State.emit('refreshAll');
+      window.III_State.showToast('Store reset to clean 0 RWF state! Ready for real inventory.', 'success', 4000);
+    }
+  }
+
+  async handleSeedDemoData() {
+    const confirmed = confirm(
+      '🔄 LOAD LUXURY DEMO DATASET:\n\nThis will reset the store database and load demo luxury apparel items, sales transactions in RWF, and direct boutique expenses.\n\nDo you want to proceed?'
+    );
+    if (!confirmed) return;
+
+    const pin = await window.III_Auth.requestPinVerification({
+      title: 'Authorize Demo Seed',
+      subtitle: 'Enter Admin PIN to seed boutique demo records',
+      requireAdmin: true
+    });
+
+    if (!pin) {
+      window.III_State.showToast('Demo seed cancelled', 'info');
+      return;
+    }
+
+    await window.III_SEED.populateDemoData();
+    await this.render();
+    window.III_State.emit('refreshAll');
+    window.III_State.showToast('Luxury demo dataset loaded in RWF!', 'success');
+  }
+
+  // =========================================================================
+  // ENTERPRISE VALUATION DEEP DRILLDOWNS
+  // =========================================================================
+  openValuationDrilldown(metricType) {
+    const state = window.III_State;
+    const modal = document.getElementById('deep-analysis-modal');
+    if (!modal) return;
+
+    const elTitle = document.getElementById('deep-analysis-title');
+    const elSubtitle = document.getElementById('deep-analysis-subtitle');
+    const elBadge = document.getElementById('deep-analysis-scope-badge');
+    const elIcon = document.getElementById('deep-analysis-icon-container');
+
+    const elKpi1Label = document.getElementById('deep-analysis-kpi1-label');
+    const elKpi1Val = document.getElementById('deep-analysis-kpi1-value');
+    const elKpi2Label = document.getElementById('deep-analysis-kpi2-label');
+    const elKpi2Val = document.getElementById('deep-analysis-kpi2-value');
+    const elKpi3Label = document.getElementById('deep-analysis-kpi3-label');
+    const elKpi3Val = document.getElementById('deep-analysis-kpi3-value');
+
+    const theadRow = document.getElementById('deep-analysis-table-header');
+    const tbody = document.getElementById('deep-analysis-table-body');
+    const searchInput = document.getElementById('deep-analysis-search');
+    if (searchInput) searchInput.value = '';
+
+    let totalUnits = 0;
+    let totalCost = 0;
+    let totalRetail = 0;
+    let totalWholesale = 0;
+
+    this.stockList.forEach(item => {
+      const qty = Number(item.quantity) || 0;
+      const cost = Number(item.buyingPrice) || 0;
+      const retail = Number(item.minRetailPrice) || cost * 1.6;
+      const wholesale = Number(item.minWholesalePrice) || cost * 1.3;
+
+      totalUnits += qty;
+      totalCost += qty * cost;
+      totalRetail += qty * retail;
+      totalWholesale += qty * wholesale;
+    });
+
+    const potentialSpread = totalRetail - totalCost;
+
+    if (metricType === 'cost_val') {
+      if (elTitle) elTitle.textContent = 'Total Cost Valuation Breakdown';
+      if (elSubtitle) elSubtitle.textContent = 'Procurement investment & True Landed Costs committed into physical inventory stock';
+      if (elBadge) elBadge.textContent = 'Cost Assets';
+      if (elIcon) elIcon.innerHTML = '🏷️';
+
+      if (elKpi1Label) elKpi1Label.textContent = 'Committed Cost Valuation';
+      if (elKpi1Val) elKpi1Val.textContent = state.formatMoney(totalCost);
+
+      if (elKpi2Label) elKpi2Label.textContent = 'Total Physical Units';
+      if (elKpi2Val) elKpi2Val.textContent = `${totalUnits.toLocaleString()} PCS`;
+
+      const avgUnitCost = totalUnits > 0 ? Math.round(totalCost / totalUnits) : 0;
+      if (elKpi3Label) elKpi3Label.textContent = 'Avg Inventory Unit Cost';
+      if (elKpi3Val) elKpi3Val.textContent = state.formatMoney(avgUnitCost);
+
+      if (theadRow) {
+        theadRow.innerHTML = `
+          <th class="py-2.5 px-3">Garment & Brand</th>
+          <th class="py-2.5 px-3">Category</th>
+          <th class="py-2.5 px-3 text-center">Stock Qty</th>
+          <th class="py-2.5 px-3 text-right">Unit Cost (RWF)</th>
+          <th class="py-2.5 px-3 text-right">Total Cost Asset</th>
+          <th class="py-2.5 px-3 text-right">Supplier</th>
+        `;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = this.stockList.map(item => {
+          const qty = Number(item.quantity) || 0;
+          const cost = Number(item.buyingPrice) || 0;
+          return `
+            <tr class="hover:bg-slate-900/60 transition text-xs">
+              <td class="py-3 px-3">
+                <div class="font-bold text-slate-100">${item.name}</div>
+                <div class="text-[10px] text-amber-400 uppercase">${item.brand || 'Boutique'}</div>
+              </td>
+              <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-bold">${item.category || 'Apparel'}</span></td>
+              <td class="py-3 px-3 text-center font-bold text-slate-200">${qty}</td>
+              <td class="py-3 px-3 text-right font-mono text-slate-300">${state.formatMoney(cost)}</td>
+              <td class="py-3 px-3 text-right font-mono font-bold text-slate-100">${state.formatMoney(qty * cost)}</td>
+              <td class="py-3 px-3 text-right text-[11px] text-slate-400">${item.supplier || 'Direct'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    } else if (metricType === 'retail_val' || metricType === 'wholesale_val' || metricType === 'profit_spread') {
+      const isWholesale = metricType === 'wholesale_val';
+      const targetVal = isWholesale ? totalWholesale : totalRetail;
+
+      if (elTitle) elTitle.textContent = isWholesale ? 'Wholesale Realization Potential' : (metricType === 'profit_spread' ? 'Gross Spread & Margin Potential' : 'Retail Realization Potential');
+      if (elSubtitle) elSubtitle.textContent = isWholesale ? 'Projected gross revenue upon clearing full inventory at ikiranguzo (wholesale) prices' : 'Projected gross revenue upon clearing full inventory at igiciro cya detaye (retail) prices';
+      if (elBadge) elBadge.textContent = isWholesale ? 'Wholesale (Ikiranguzo)' : 'Retail (Detaye)';
+      if (elIcon) elIcon.innerHTML = isWholesale ? '📦' : '💎';
+
+      if (elKpi1Label) elKpi1Label.textContent = isWholesale ? 'Wholesale Potential' : (metricType === 'profit_spread' ? 'Potential Gross Spread' : 'Retail Realization Value');
+      if (elKpi1Val) elKpi1Val.textContent = metricType === 'profit_spread' ? `+${state.formatMoney(potentialSpread)}` : state.formatMoney(targetVal);
+
+      if (elKpi2Label) elKpi2Label.textContent = 'Committed Cost';
+      if (elKpi2Val) elKpi2Val.textContent = state.formatMoney(totalCost);
+
+      const marginPct = totalRetail > 0 ? Math.round((potentialSpread / totalRetail) * 100) : 0;
+      if (elKpi3Label) elKpi3Label.textContent = 'Projected Gross Spread';
+      if (elKpi3Val) elKpi3Val.textContent = `+${state.formatMoney(potentialSpread)} (${marginPct}%)`;
+
+      if (theadRow) {
+        theadRow.innerHTML = `
+          <th class="py-2.5 px-3">Garment & Brand</th>
+          <th class="py-2.5 px-3 text-center">Stock</th>
+          <th class="py-2.5 px-3 text-right">Unit Cost</th>
+          <th class="py-2.5 px-3 text-right">Retail (Detaye)</th>
+          <th class="py-2.5 px-3 text-right">Wholesale (Ikiranguzo)</th>
+          <th class="py-2.5 px-3 text-right">Projected Profit</th>
+        `;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = this.stockList.map(item => {
+          const qty = Number(item.quantity) || 0;
+          const cost = Number(item.buyingPrice) || 0;
+          const ret = Number(item.minRetailPrice) || cost * 1.6;
+          const ws = Number(item.minWholesalePrice) || cost * 1.3;
+          const profit = (ret - cost) * qty;
+          return `
+            <tr class="hover:bg-slate-900/60 transition text-xs">
+              <td class="py-3 px-3">
+                <div class="font-bold text-slate-100">${item.name}</div>
+                <div class="text-[10px] text-amber-400 uppercase">${item.brand || 'Boutique'}</div>
+              </td>
+              <td class="py-3 px-3 text-center font-bold text-slate-200">${qty}</td>
+              <td class="py-3 px-3 text-right font-mono text-slate-400">${state.formatMoney(cost)}</td>
+              <td class="py-3 px-3 text-right font-mono font-bold text-amber-400">${state.formatMoney(ret)}</td>
+              <td class="py-3 px-3 text-right font-mono text-blue-400">${state.formatMoney(ws)}</td>
+              <td class="py-3 px-3 text-right font-mono font-bold text-emerald-400">+${state.formatMoney(profit)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    } else if (metricType === 'debt_receivables') {
+      const debtSales = this.salesList.filter(s => s.isDebt && s.debtDetails);
+      let totalDebt = 0;
+      let totalCollected = 0;
+      debtSales.forEach(s => {
+        totalDebt += Number(s.debtDetails.remainingBalance) || 0;
+        totalCollected += Number(s.debtDetails.amountPaid) || 0;
+      });
+
+      if (elTitle) elTitle.textContent = 'Client Debt Receivables Ledger';
+      if (elSubtitle) elSubtitle.textContent = 'Audit of all outstanding customer credit balances, payment deadlines, and recorded installment advances';
+      if (elBadge) elBadge.textContent = 'Credit Audit';
+      if (elIcon) elIcon.innerHTML = '📜';
+
+      if (elKpi1Label) elKpi1Label.textContent = 'Outstanding Receivables';
+      if (elKpi1Val) elKpi1Val.textContent = state.formatMoney(totalDebt);
+
+      if (elKpi2Label) elKpi2Label.textContent = 'Credit Accounts Count';
+      if (elKpi2Val) elKpi2Val.textContent = `${debtSales.length} Clients`;
+
+      if (elKpi3Label) elKpi3Label.textContent = 'Collected Advances';
+      if (elKpi3Val) elKpi3Val.textContent = state.formatMoney(totalCollected);
+
+      if (theadRow) {
+        theadRow.innerHTML = `
+          <th class="py-2.5 px-3">Client & Phone</th>
+          <th class="py-2.5 px-3">Item Purchased</th>
+          <th class="py-2.5 px-3 text-right">Total (RWF)</th>
+          <th class="py-2.5 px-3 text-right">Paid Advance</th>
+          <th class="py-2.5 px-3 text-right">Balance Due</th>
+          <th class="py-2.5 px-3 text-right">Due Date</th>
+        `;
+      }
+
+      if (tbody) {
+        if (debtSales.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-xs">No outstanding credit accounts registered.</td></tr>`;
+        } else {
+          tbody.innerHTML = debtSales.map(s => {
+            const d = s.debtDetails || {};
+            const isSettled = (Number(d.remainingBalance) || 0) <= 0;
+            return `
+              <tr class="hover:bg-slate-900/60 transition text-xs">
+                <td class="py-3 px-3">
+                  <div class="font-bold text-slate-100">${d.clientName || 'Unnamed Client'}</div>
+                  <div class="text-[10px] text-slate-400 font-mono">${d.phone || 'N/A'}</div>
+                </td>
+                <td class="py-3 px-3 font-medium text-slate-200">${s.itemName || 'Garment'} (${s.quantity} pcs)</td>
+                <td class="py-3 px-3 text-right font-mono text-slate-300">${state.formatMoney(s.totalAmount)}</td>
+                <td class="py-3 px-3 text-right font-mono text-emerald-400">${state.formatMoney(d.amountPaid)}</td>
+                <td class="py-3 px-3 text-right font-mono font-black ${isSettled ? 'text-emerald-400' : 'text-rose-400'}">${state.formatMoney(d.remainingBalance)}</td>
+                <td class="py-3 px-3 text-right text-[11px] font-mono text-amber-300">${d.dueDate || 'N/A'}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    modal.classList.remove('modal-hidden');
   }
 
   openAddStaffModal() {
